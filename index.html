@@ -1,0 +1,1930 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Россия в кадре</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+html,body{height:100%;overflow:hidden;background:#0c0c0c;font-family:'Inter',system-ui,sans-serif}
+body{display:flex;justify-content:center;align-items:center}
+/* On real phones — fill the whole screen */
+@media (max-width:430px){
+  body{background:var(--bg,#0d0d12)}
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+a{text-decoration:none;color:inherit}
+*::-webkit-scrollbar{display:none}
+
+/* ── RUSSIAN PALETTE ── */
+:root{
+  /* Russia flag colors used subtly */
+  --ru-white:#F8F8F8;
+  --ru-blue:#003DA5;
+  --ru-red:#CC0000;
+  /* App dark theme */
+  --bg:#0d0d12;
+  --surf:#131318;
+  --card:#1a1a22;
+  --card2:#21212c;
+  --border:rgba(255,255,255,.07);
+  --border2:rgba(255,255,255,.12);
+  /* Accent: warm gold + deep red — feel Russian imperial */
+  --acc:#E8B84B;       /* gold */
+  --acc2:#C41E3A;      /* deep red */
+  --acc3:#1B4FA8;      /* royal blue */
+  --acc-dim:rgba(232,184,75,.15);
+  --red-dim:rgba(196,30,58,.15);
+  /* Text */
+  --t1:#F0EEE8;
+  --t2:rgba(240,238,232,.65);
+  --t3:rgba(240,238,232,.38);
+  --t4:rgba(240,238,232,.15);
+}
+
+/* ── PHONE ── */
+.phone{
+  width:390px;height:844px;border-radius:52px;
+  background:var(--bg);position:relative;overflow:hidden;
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,.08),
+    0 0 0 10px #080808,
+    0 0 0 12px rgba(255,255,255,.04),
+    0 50px 140px rgba(0,0,0,.95);
+}
+.notch{position:absolute;top:13px;left:50%;transform:translateX(-50%);width:124px;height:34px;background:#080808;border-radius:20px;z-index:9999}
+.sw{position:absolute;inset:0;border-radius:52px;overflow:hidden}
+
+/* ── MOBILE FULL SCREEN ── */
+@media (max-width:430px){
+  body{display:block;background:var(--bg,#0d0d12)}
+  .phone{
+    width:100vw !important;
+    height:100dvh !important;
+    height:100vh !important;
+    border-radius:0 !important;
+    box-shadow:none !important;
+    position:fixed;top:0;left:0;
+  }
+  .notch{display:none}
+  .sw{border-radius:0 !important}
+}
+
+/* ── SPLASH ── */
+#splash{
+  position:absolute;inset:0;z-index:999;
+  background:radial-gradient(ellipse at 50% 40%,#1a0a00 0%,#0d0d12 60%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  animation:splashOut .5s ease 7s forwards;
+  /* Safe area padding */
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+}
+.sp-flag{
+  display:flex;flex-direction:column;width:56px;border-radius:8px;overflow:hidden;
+  margin-bottom:22px;box-shadow:0 8px 32px rgba(0,0,0,.5);
+  animation:flagFloat 3s ease-in-out infinite;
+}
+.sp-flag-w{height:20px;background:#F5F5F5}
+.sp-flag-b{height:20px;background:#003DA5}
+.sp-flag-r{height:20px;background:#CC0000}
+.sp-wordmark{font-size:28px;font-weight:900;color:var(--t1);letter-spacing:-.8px;text-align:center;line-height:1.1}
+.sp-wordmark span{color:var(--acc)}
+.sp-tagline{font-size:11px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:var(--t3);margin-top:10px}
+.sp-bar{margin-top:56px;width:56px;height:2px;background:rgba(255,255,255,.08);border-radius:1px;overflow:hidden}
+.sp-fill{height:100%;background:linear-gradient(90deg,var(--acc2),var(--acc));animation:fillBar 6.6s cubic-bezier(.4,0,.2,1) forwards}
+
+/* ── VIEWS ── */
+#app{position:absolute;inset:0}
+.view{display:none;flex-direction:column;position:absolute;inset:0}
+.view.active{display:flex}
+.scroll-body{flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:76px;-webkit-overflow-scrolling:touch}
+
+/* ── BOTTOM NAV ── */
+.nav{
+  position:absolute;bottom:0;left:0;right:0;
+  height:76px;
+  padding-bottom:max(14px, env(safe-area-inset-bottom, 14px));
+  background:rgba(13,13,18,.98);
+  border-top:1px solid rgba(232,184,75,.12);
+  backdrop-filter:blur(30px);
+  display:flex;align-items:center;justify-content:space-around;
+  padding-left:6px;padding-right:6px;
+  z-index:100;
+}
+@media (max-width:430px){
+  .nav{
+    height:calc(60px + env(safe-area-inset-bottom, 0px));
+    padding-bottom:env(safe-area-inset-bottom, 10px);
+  }
+  .scroll-body{
+    padding-bottom:calc(60px + env(safe-area-inset-bottom, 0px));
+  }
+}
+.ni{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;flex:1;padding:6px 0;transition:transform .2s cubic-bezier(.34,1.56,.64,1)}
+.ni:active{transform:scale(.8)}
+.ni-ico{width:24px;height:24px;display:flex;align-items:center;justify-content:center}
+.ni-ico svg{width:24px;height:24px;fill:none;stroke:var(--t3);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:stroke .2s}
+.ni.on .ni-ico svg{stroke:var(--acc)}
+.ni.on .ni-ico{filter:drop-shadow(0 0 5px rgba(232,184,75,.5))}
+.ni-lbl{font-size:9px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--t3);transition:color .2s}
+.ni.on .ni-lbl{color:var(--acc)}
+.nav-center{
+  width:50px;height:34px;border-radius:12px;flex:0 0 auto;
+  background:linear-gradient(135deg,var(--acc2),#9B1530);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 18px rgba(196,30,58,.38);
+  transition:transform .2s cubic-bezier(.34,1.56,.64,1);cursor:pointer;
+}
+.nav-center:active{transform:scale(.88)}
+.nav-center svg{width:18px;height:18px;stroke:var(--t1);stroke-width:2;stroke-linecap:round;fill:none}
+
+/* ── FEED HEADER — completely redesigned ── */
+#feed-view{background:#000}
+
+.feed-header{
+  position:absolute;top:0;left:0;right:0;z-index:80;
+  padding-top:52px;
+  padding-top:max(52px, env(safe-area-inset-top, 52px));
+  background:linear-gradient(to bottom,rgba(0,0,0,.82) 0%,rgba(0,0,0,.6) 70%,transparent 100%);
+}
+
+/* TOP ROW: logo left, actions right */
+.feed-top-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 16px 10px;
+}
+.feed-logo-wrap{
+  display:flex;align-items:center;gap:9px;
+}
+.feed-flag-mini{
+  display:flex;flex-direction:column;width:20px;border-radius:3px;overflow:hidden;flex-shrink:0;
+}
+.ffm-w{height:7px;background:#F0F0F0}
+.ffm-b{height:7px;background:#003DA5}
+.ffm-r{height:7px;background:#CC0000}
+.feed-logo-text{
+  display:flex;flex-direction:column;line-height:1;
+}
+.flt-main{font-size:16px;font-weight:900;color:var(--t1);letter-spacing:-.3px}
+.flt-sub{font-size:9px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--acc);margin-top:1px}
+.feed-actions{display:flex;align-items:center;gap:8px}
+.feed-icon-btn{
+  width:36px;height:36px;border-radius:50%;
+  background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.14);
+  backdrop-filter:blur(12px);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  transition:background .15s,transform .15s;flex-shrink:0;
+}
+.feed-icon-btn:active{background:rgba(255,255,255,.18);transform:scale(.88)}
+.feed-icon-btn svg{width:18px;height:18px;fill:none;stroke:var(--t1);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* TABS ROW */
+.feed-tabs-row{
+  display:flex;align-items:center;gap:0;
+  padding:0 16px 12px;
+}
+.feed-tab{
+  font-size:13px;font-weight:500;color:var(--t3);
+  cursor:pointer;padding:6px 14px;border-radius:20px;
+  transition:all .2s;white-space:nowrap;
+}
+.feed-tab.on{
+  background:rgba(232,184,75,.15);
+  color:var(--acc);font-weight:700;
+  border:1px solid rgba(232,184,75,.25);
+}
+
+/* ── SOUND BUTTON — standalone, visible ── */
+#soundBtn{
+  position:absolute;
+  top:max(102px, calc(env(safe-area-inset-top,0px) + 60px));
+  right:16px;z-index:85;
+  width:36px;height:36px;border-radius:50%;
+  background:rgba(0,0,0,.55);
+  border:1.5px solid rgba(255,255,255,.2);
+  backdrop-filter:blur(14px);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:background .15s,transform .15s;
+}
+#soundBtn:active{transform:scale(.86)}
+#soundBtn svg{width:18px;height:18px;fill:none;stroke:var(--t1);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:all .2s}
+/* Sound state indicator dot */
+#soundBtn::after{
+  content:'';position:absolute;top:0;right:0;
+  width:8px;height:8px;border-radius:50%;
+  border:1.5px solid #0c0c0c;
+  background:var(--acc2);transition:background .2s;
+}
+#soundBtn.sound-on::after{background:#30D158}
+
+/* ── REEL ── */
+.reel-wrap{position:absolute;inset:0;overflow:hidden;touch-action:none}
+.reel-track{display:flex;flex-direction:column;transition:transform .42s cubic-bezier(.25,.46,.45,.94);will-change:transform}
+.reel{width:390px;height:844px;position:relative;flex-shrink:0;background:#060608;overflow:hidden}
+@media (max-width:430px){
+  .reel{width:100vw !important;height:100dvh !important;height:100vh !important}
+}
+.reel video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.reel-grad{
+  position:absolute;inset:0;
+  background:
+    linear-gradient(to top,rgba(0,0,0,.92) 0%,rgba(0,0,0,.38) 28%,transparent 52%),
+    linear-gradient(to bottom,rgba(0,0,0,.55) 0%,transparent 20%);
+}
+
+/* ── SIDE ACTIONS — redesigned ── */
+.reel-side{
+  position:absolute;right:12px;bottom:148px;
+  display:flex;flex-direction:column;gap:16px;align-items:center;z-index:20;
+}
+.sa{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer}
+.sa:active .sa-ico{transform:scale(.82)}
+.sa-ico{
+  width:46px;height:46px;border-radius:14px;
+  background:rgba(20,20,28,.7);
+  border:1px solid rgba(255,255,255,.12);
+  backdrop-filter:blur(16px);
+  display:flex;align-items:center;justify-content:center;
+  transition:transform .18s cubic-bezier(.34,1.56,.64,1),background .15s;
+}
+.sa-ico svg{width:20px;height:20px;fill:none;stroke:var(--t1);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sa-lbl{font-size:10px;font-weight:600;color:rgba(255,255,255,.7);letter-spacing:.01em}
+
+/* Author btn */
+.sa-av{
+  width:46px;height:46px;border-radius:14px;
+  border:2px solid var(--acc);
+  background:rgba(20,20,28,.7);backdrop-filter:blur(14px);
+  display:flex;align-items:center;justify-content:center;font-size:20px;
+  position:relative;cursor:pointer;
+  transition:transform .18s cubic-bezier(.34,1.56,.64,1);
+  box-shadow:0 0 0 0 rgba(232,184,75,0);
+}
+.sa-av:active{transform:scale(.86)}
+.sa-av-plus{
+  position:absolute;bottom:-5px;right:-5px;
+  width:16px;height:16px;background:var(--acc2);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  border:1.5px solid #060608;
+}
+.sa-av-plus svg{width:8px;height:8px;stroke:#fff;stroke-width:2.5;stroke-linecap:round;fill:none}
+
+/* liked / wishlisted states */
+.sa-liked .sa-ico{background:rgba(196,30,58,.3)!important}
+.sa-liked .sa-ico svg{stroke:#FF4060}
+.sa-wished .sa-ico{background:rgba(232,184,75,.25)!important}
+.sa-wished .sa-ico svg{stroke:var(--acc)}
+
+/* ── REEL INFO ── */
+.reel-info{
+  position:absolute;bottom:80px;left:0;right:70px;
+  padding:0 14px;z-index:20;
+}
+.ri-author{display:flex;align-items:center;gap:8px;margin-bottom:10px;cursor:pointer}
+.ri-av-mini{
+  width:28px;height:28px;border-radius:8px;
+  border:1.5px solid var(--acc);
+  display:flex;align-items:center;justify-content:center;font-size:14px;
+  background:rgba(20,20,28,.6);
+}
+.ri-name{font-size:13px;font-weight:700;color:var(--t1);letter-spacing:-.1px}
+.ri-badge{
+  background:rgba(232,184,75,.2);color:var(--acc);
+  border:1px solid rgba(232,184,75,.3);
+  font-size:9px;font-weight:700;letter-spacing:.04em;
+  padding:2px 7px;border-radius:20px;text-transform:uppercase;
+}
+.ri-city{
+  font-size:24px;font-weight:900;color:var(--t1);
+  letter-spacing:-.6px;line-height:1.1;margin-bottom:6px;
+  text-shadow:0 2px 20px rgba(0,0,0,.6);
+}
+.ri-region{
+  display:inline-flex;align-items:center;gap:5px;
+  background:rgba(232,184,75,.12);
+  border:1px solid rgba(232,184,75,.2);
+  color:var(--acc);
+  font-size:10px;font-weight:600;padding:3px 9px;border-radius:20px;
+  margin-bottom:9px;letter-spacing:.03em;
+}
+.ri-desc{font-size:12.5px;color:rgba(240,238,232,.78);line-height:1.5;margin-bottom:10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ri-tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:13px}
+.ri-tag{font-size:11px;font-weight:500;padding:3px 9px;background:rgba(255,255,255,.1);border-radius:20px;color:rgba(255,255,255,.85)}
+
+/* CTA buttons */
+.ri-cta{display:flex;gap:7px}
+.cta{
+  flex:1;padding:11px 4px;border-radius:12px;
+  font-size:11.5px;font-weight:700;
+  cursor:pointer;border:none;font-family:inherit;
+  display:flex;align-items:center;justify-content:center;gap:4px;
+  transition:transform .12s,opacity .12s;
+}
+.cta:active{transform:scale(.93);opacity:.88}
+.cta-rzd{background:linear-gradient(135deg,#C8171D,#961013);color:#fff}
+.cta-avia{background:linear-gradient(135deg,#D95000,#A33C00);color:#fff}
+.cta-city{
+  background:rgba(232,184,75,.14);
+  color:var(--acc);
+  border:1px solid rgba(232,184,75,.25);
+  backdrop-filter:blur(10px);
+}
+.cta svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;flex-shrink:0}
+
+/* ── TOAST ── */
+#toast{
+  position:absolute;top:60px;left:50%;
+  transform:translateX(-50%) translateY(-14px);
+  background:rgba(20,20,28,.97);backdrop-filter:blur(20px);
+  color:var(--t1);border-radius:13px;padding:10px 18px;
+  font-size:13px;font-weight:600;
+  border:1px solid rgba(232,184,75,.2);
+  white-space:nowrap;z-index:9999;
+  opacity:0;transition:all .22s cubic-bezier(.32,.72,0,1);pointer-events:none;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── PUSH ── */
+#pushNotif{
+  position:absolute;
+  top:max(52px, calc(env(safe-area-inset-top,0px) + 10px));
+  left:10px;right:10px;z-index:950;
+  background:rgba(20,20,28,.97);backdrop-filter:blur(24px);
+  border-radius:20px;padding:12px 14px;
+  border:1px solid rgba(232,184,75,.2);
+  display:flex;align-items:center;gap:12px;
+  transform:translateY(-120%);transition:transform .42s cubic-bezier(.32,.72,0,1);
+  box-shadow:0 10px 40px rgba(0,0,0,.6);
+}
+#pushNotif.show{transform:translateY(0)}
+.pn-icon{
+  width:38px;height:38px;border-radius:11px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--acc2),#9B1530);
+  display:flex;align-items:center;justify-content:center;font-size:18px;
+  box-shadow:0 2px 10px rgba(196,30,58,.35);
+}
+.pn-body{flex:1;min-width:0}
+.pn-title{font-size:13px;font-weight:700;color:var(--t1);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pn-text{font-size:11.5px;color:var(--t2);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pn-close{
+  width:26px;height:26px;border-radius:50%;
+  background:var(--t4);color:var(--t2);font-size:13px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .15s;
+}
+.pn-close:active{background:rgba(255,255,255,.2)}
+
+/* ── PANELS ── */
+.panel-veil{position:absolute;inset:0;background:rgba(0,0,0,.6);z-index:299;display:none}
+.panel-veil.open{display:block}
+.bottom-panel{
+  position:absolute;bottom:0;left:0;right:0;
+  background:#13131a;border-radius:24px 24px 0 0;
+  transform:translateY(102%);
+  transition:transform .38s cubic-bezier(.32,.72,0,1);
+  z-index:300;border-top:1px solid rgba(232,184,75,.12);
+}
+.bottom-panel.open{transform:translateY(0)}
+.bp-handle{width:36px;height:4px;background:rgba(255,255,255,.14);border-radius:2px;margin:12px auto 0}
+.city-scroll{max-height:82vh;overflow-y:auto;padding:14px 18px 40px}
+
+/* City panel */
+.cp-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:18px}
+.cp-emo{font-size:36px}
+.cp-city{font-size:22px;font-weight:800;color:var(--t1);letter-spacing:-.4px}
+.cp-region{font-size:12px;color:var(--t2);margin-top:2px}
+.cp-ver{
+  display:inline-flex;align-items:center;gap:4px;margin-top:6px;
+  background:rgba(232,184,75,.12);color:var(--acc);
+  border:1px solid rgba(232,184,75,.2);
+  font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;
+}
+.sec-label{
+  font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--acc);margin:18px 0 10px;display:block;
+}
+.why-box{
+  background:linear-gradient(135deg,rgba(232,184,75,.07),rgba(196,30,58,.04));
+  border:1px solid rgba(232,184,75,.14);border-radius:14px;padding:14px;margin-bottom:4px;
+}
+.why-box p{font-size:13px;color:var(--t2);line-height:1.65;font-style:italic}
+.facts-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fact-card{background:var(--card);border-radius:12px;padding:12px;border:1px solid var(--border)}
+.fact-v{font-size:19px;font-weight:800;color:var(--acc);letter-spacing:-.5px}
+.fact-l{font-size:11px;color:var(--t3);margin-top:2px}
+.sight{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer;border:1px solid var(--border)}
+.sight-e{font-size:22px;flex-shrink:0}
+.sight-n{font-size:13px;font-weight:700;color:var(--t1)}
+.sight-d{font-size:11px;color:var(--t3);margin-top:2px}
+.author-row-mini{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:12px;padding:12px;cursor:pointer;border:1px solid var(--border)}
+.arm-av{width:40px;height:40px;border-radius:10px;background:var(--card2);border:2px solid var(--acc);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.arm-name{font-size:13px;font-weight:700;color:var(--t1)}
+.arm-type{font-size:11px;color:var(--t3);margin-top:2px}
+.arm-arrow{margin-left:auto;color:var(--t3);font-size:18px}
+.book-btn{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:15px 16px;border-radius:14px;cursor:pointer;
+  border:none;width:100%;margin-bottom:10px;font-family:inherit;
+  transition:transform .12s,opacity .12s;
+}
+.book-btn:active{transform:scale(.97);opacity:.9}
+.book-rzd{background:linear-gradient(135deg,#B81217,#881010)}
+.book-avia{background:linear-gradient(135deg,#C94A00,#8C3400)}
+.book-hotel{background:linear-gradient(135deg,#1B4FA8,#123380)}
+.book-l{font-size:14px;font-weight:700;color:#fff}
+.book-s{font-size:11px;color:rgba(255,255,255,.6);margin-top:2px}
+.book-arr{font-size:16px;color:rgba(255,255,255,.5)}
+
+/* Share sheet */
+.share-title{text-align:center;font-size:15px;font-weight:700;color:var(--t1);margin:10px 0 0}
+.share-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:18px 18px 40px}
+.share-item{display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer}
+.share-item:active{opacity:.7}
+.share-ico{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center}
+.share-ico svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.share-lbl{font-size:11px;font-weight:500;color:var(--t2)}
+
+/* ── AUTHOR PAGE ── */
+#authorPage{
+  position:absolute;inset:0;background:var(--bg);z-index:400;
+  transform:translateX(100%);transition:transform .36s cubic-bezier(.32,.72,0,1);
+  display:flex;flex-direction:column;
+}
+#authorPage.open{transform:translateX(0)}
+.ap-cover{height:210px;position:relative;flex-shrink:0;overflow:hidden}
+.ap-cover-bg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:90px;opacity:.32}
+.ap-cover-grad{position:absolute;inset:0;background:linear-gradient(to top,var(--bg) 0%,rgba(13,13,18,.1) 100%)}
+.ap-back{
+  position:absolute;
+  top:max(50px, calc(env(safe-area-inset-top,0px) + 14px));
+  left:14px;z-index:2;
+  width:36px;height:36px;border-radius:50%;
+  background:rgba(0,0,0,.5);backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.12);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+}
+.ap-back svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ap-body{flex:1;overflow-y:auto;padding:14px 18px 100px}
+.ap-av{
+  width:68px;height:68px;border-radius:18px;
+  border:2px solid var(--acc);background:var(--card);
+  display:flex;align-items:center;justify-content:center;font-size:26px;
+  margin-bottom:12px;box-shadow:0 0 0 5px rgba(232,184,75,.1);
+}
+.ap-name{font-size:21px;font-weight:800;color:var(--t1);letter-spacing:-.4px;margin-bottom:5px}
+.ap-verify{
+  display:inline-flex;align-items:center;gap:5px;
+  background:rgba(48,209,88,.1);color:#30D158;
+  border:1px solid rgba(48,209,88,.18);
+  font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;margin-bottom:6px;
+}
+.ap-region{
+  display:inline-flex;align-items:center;gap:5px;
+  background:rgba(232,184,75,.1);color:var(--acc);
+  border:1px solid rgba(232,184,75,.16);
+  font-size:12px;font-weight:600;padding:4px 11px;border-radius:20px;margin-bottom:14px;
+}
+.ap-bio{font-size:13px;color:var(--t2);line-height:1.65;margin-bottom:16px}
+.ap-earn{
+  background:linear-gradient(135deg,rgba(48,209,88,.08),rgba(27,79,168,.05));
+  border:1px solid rgba(48,209,88,.14);border-radius:14px;padding:14px;margin-bottom:14px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.ae-lbl{font-size:12px;color:var(--t2);margin-bottom:2px}
+.ae-sub{font-size:11px;color:var(--t3)}
+.ae-val{font-size:24px;font-weight:900;color:#30D158;letter-spacing:-.6px}
+.ap-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.ap-stat{background:var(--card);border-radius:12px;padding:12px;text-align:center;border:1px solid var(--border)}
+.ap-sv{font-size:18px;font-weight:800;color:var(--acc);letter-spacing:-.4px}
+.ap-sl{font-size:10px;font-weight:500;color:var(--t3);margin-top:3px;text-transform:uppercase;letter-spacing:.05em}
+.ap-cta-row{display:flex;gap:10px;margin-bottom:20px}
+.ap-cta{
+  flex:1;padding:13px;border-radius:13px;cursor:pointer;
+  font-size:12px;font-weight:700;font-family:inherit;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  transition:transform .12s,opacity .12s;
+}
+.ap-cta:active{transform:scale(.95);opacity:.9}
+.apc-main{background:linear-gradient(135deg,var(--acc2),#9B1530);color:#fff}
+.apc-sec{background:rgba(232,184,75,.1);color:var(--acc);border:1px solid rgba(232,184,75,.2)}
+.ap-vgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-bottom:16px}
+.av-th{aspect-ratio:9/16;border-radius:8px;overflow:hidden;position:relative;cursor:pointer;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:24px}
+.av-th-ov{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.7),transparent 50%);display:flex;align-items:flex-end;padding:6px}
+.av-th-v{font-size:10px;color:rgba(255,255,255,.9);font-weight:600}
+.ap-revs{display:flex;flex-direction:column;gap:10px}
+.rev{background:var(--card);border-radius:14px;padding:14px;border:1px solid var(--border)}
+.rev-top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.rev-av{width:34px;height:34px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.rev-name{font-size:13px;font-weight:700;color:var(--t1)}
+.rev-stars{font-size:11px;color:var(--acc);margin-top:1px}
+.rev-text{font-size:12px;color:var(--t2);line-height:1.6}
+
+/* ── PAGE HEADERS ── */
+.page-hd{
+  padding:52px 18px 16px;
+  padding-top:max(52px, calc(env(safe-area-inset-top, 0px) + 16px));
+  background:var(--bg);
+}
+.back-row{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.back-ico{
+  width:34px;height:34px;border-radius:50%;
+  background:var(--card);border:1px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  transition:background .15s;flex-shrink:0;
+}
+.back-ico:active{background:var(--card2)}
+.back-ico svg{width:18px;height:18px;fill:none;stroke:var(--t1);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.page-title{font-size:20px;font-weight:800;color:var(--t1);letter-spacing:-.4px}
+.page-sub{font-size:13px;color:var(--t2);line-height:1.5;margin-top:4px}
+
+/* ── SEARCH ── */
+.sbox{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border2);border-radius:14px;padding:11px 14px;margin-bottom:14px}
+.sbox svg{width:16px;height:16px;fill:none;stroke:var(--t3);stroke-width:2;stroke-linecap:round;flex-shrink:0}
+.sbox input{flex:1;background:none;border:none;outline:none;color:var(--t1);font-family:inherit;font-size:14px}
+.sbox input::placeholder{color:var(--t3)}
+
+/* ── CHIPS ── */
+.chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px}
+.chip{
+  flex-shrink:0;padding:7px 14px;border-radius:20px;
+  font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;
+  border:1px solid var(--border2);color:var(--t2);background:var(--card);
+  transition:all .18s;
+}
+.chip.on{background:rgba(232,184,75,.15);color:var(--acc);border-color:rgba(232,184,75,.3)}
+.chip:active{transform:scale(.92)}
+
+/* ── REGION CARDS ── */
+.rg-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px}
+.rg-card{border-radius:18px;overflow:hidden;position:relative;cursor:pointer;transition:transform .18s;border:1px solid rgba(255,255,255,.06)}
+.rg-card:active{transform:scale(.95)}
+.rgc-inner{height:165px;display:flex;align-items:center;justify-content:center;position:relative}
+.rg-wide{grid-column:span 2}.rg-wide .rgc-inner{height:140px}
+.rgc-emo{font-size:42px;position:relative;z-index:1;filter:drop-shadow(0 4px 16px rgba(0,0,0,.5))}
+.rgc-ov{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.88),rgba(0,0,0,.1) 55%)}
+.rgc-info{position:absolute;bottom:0;left:0;right:0;padding:12px 14px}
+.rgc-name{font-size:14px;font-weight:800;color:#fff;letter-spacing:-.2px}
+.rgc-meta{font-size:11px;color:rgba(255,255,255,.55);margin-top:3px;font-weight:500}
+.rgc-badge{position:absolute;top:10px;right:10px;z-index:2;font-size:10px;font-weight:800;padding:3px 8px;border-radius:20px}
+
+/* ── WISHLIST ── */
+.wish-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px}
+.wcard{border-radius:18px;overflow:hidden;position:relative;height:190px;cursor:pointer;transition:transform .18s;border:1px solid rgba(255,255,255,.05)}
+.wcard:active{transform:scale(.95)}
+.wc-bg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:50px}
+.wc-veil{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.88),transparent 50%)}
+.wc-info{position:absolute;bottom:0;left:0;right:0;padding:12px}
+.wc-city{font-size:13px;font-weight:800;color:#fff;letter-spacing:-.2px}
+.wc-reg{font-size:11px;color:rgba(255,255,255,.5);margin-top:2px}
+.wc-del{position:absolute;top:10px;right:10px;width:26px;height:26px;border-radius:50%;background:rgba(196,30,58,.25);border:none;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.wish-empty{text-align:center;padding:64px 28px}
+.we-icon{width:56px;height:56px;border-radius:18px;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+.we-icon svg{width:26px;height:26px;fill:none;stroke:var(--t2);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.we-title{font-size:16px;font-weight:700;color:var(--t2);margin-bottom:8px}
+.we-sub{font-size:13px;color:var(--t3);line-height:1.6}
+
+/* ── MAP ── */
+.map-prog{background:var(--card);border-radius:16px;padding:16px;margin:0 16px 8px;border:1px solid var(--border)}
+.mp-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.mp-lbl{font-size:13px;font-weight:600;color:var(--t1)}
+.mp-val{font-size:13px;font-weight:700;color:var(--acc)}
+.mp-bar{height:4px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden}
+.mp-fill{height:100%;background:linear-gradient(90deg,var(--acc2),var(--acc));border-radius:2px;transition:width .5s}
+.rl-list{padding:8px 16px;display:flex;flex-direction:column;gap:7px}
+.rl-item{background:var(--card);border-radius:14px;padding:13px 15px;display:flex;align-items:center;gap:13px;cursor:pointer;border:1px solid var(--border);transition:all .2s}
+.rl-item:active{transform:scale(.98)}
+.rl-item.visited{border-color:rgba(232,184,75,.22);background:rgba(232,184,75,.05)}
+.rl-emo{font-size:24px;flex-shrink:0}
+.rl-name{font-size:13px;font-weight:700;color:var(--t1);margin-bottom:2px}
+.rl-info{font-size:11px;color:var(--t2)}
+.rl-check{margin-left:auto;width:26px;height:26px;border-radius:50%;flex-shrink:0;background:var(--t4);border:1px solid var(--t4);display:flex;align-items:center;justify-content:center;transition:all .2s}
+.rl-check svg{width:12px;height:12px;fill:none;stroke:var(--t3);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;transition:stroke .2s}
+.rl-item.visited .rl-check{background:var(--acc);border-color:var(--acc)}
+.rl-item.visited .rl-check svg{stroke:#000}
+
+/* ── CHALLENGES ── */
+.chal-list{padding:8px 16px;display:flex;flex-direction:column;gap:12px}
+.chal-card{background:var(--card);border-radius:18px;padding:18px;border:1px solid var(--border);position:relative;overflow:hidden}
+.chal-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--cc,var(--acc))}
+.chal-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:14px}
+.chal-ico{font-size:26px;flex-shrink:0}
+.chal-title{font-size:15px;font-weight:800;color:var(--t1);margin-bottom:4px;letter-spacing:-.2px}
+.chal-desc{font-size:12px;color:var(--t2);line-height:1.55}
+.chal-prog-row{display:flex;justify-content:space-between;margin-bottom:6px;font-size:11px;color:var(--t3)}
+.chal-prog-row span:last-child{color:var(--acc);font-weight:700}
+.chal-bar{height:4px;background:var(--t4);border-radius:2px;overflow:hidden;margin-bottom:12px}
+.chal-fill{height:100%;border-radius:2px;transition:width .5s}
+.chal-pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:4px 11px;border-radius:20px;margin-bottom:12px}
+.chal-btn{width:100%;padding:11px;border-radius:11px;background:var(--t4);color:var(--t1);border:1px solid var(--border);font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;transition:background .15s}
+.chal-btn:active{background:rgba(255,255,255,.12)}
+
+/* ── COMPANION ── */
+.new-comp-btn{display:block;margin:16px;padding:14px;background:linear-gradient(135deg,#30D158,#25A847);border-radius:14px;color:#000;border:none;font-size:13px;font-weight:800;font-family:inherit;text-align:center;cursor:pointer;width:calc(100% - 32px);transition:transform .12s}
+.new-comp-btn:active{transform:scale(.97)}
+.comp-cards{padding:0 16px;display:flex;flex-direction:column;gap:12px}
+.comp-card{background:var(--card);border-radius:18px;padding:16px;border:1px solid var(--border)}
+.cc-top{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px}
+.cc-av{width:46px;height:46px;border-radius:50%;background:var(--card2);border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.cc-name{font-size:15px;font-weight:700;color:var(--t1);letter-spacing:-.2px}
+.cc-age{font-size:12px;color:var(--t2);margin-top:2px}
+.cc-dest{display:inline-flex;align-items:center;gap:5px;background:rgba(27,79,168,.15);color:#7BA7E8;border:1px solid rgba(27,79,168,.25);font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;margin-top:5px}
+.cc-desc{font-size:12.5px;color:var(--t2);line-height:1.6;margin-bottom:12px}
+.cc-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.cc-tag{font-size:11px;padding:3px 9px;background:var(--card2);border-radius:20px;color:var(--t1)}
+.cc-btns{display:flex;gap:8px}
+.cc-btn{flex:1;padding:10px;border-radius:11px;cursor:pointer;font-family:inherit;font-size:12px;font-weight:700;border:none;transition:transform .12s}
+.cc-btn:active{transform:scale(.94)}
+.cc-tg{background:linear-gradient(135deg,#0088CC,#0066AA);color:#fff}
+.cc-pass{background:var(--card2);color:var(--t2);border:1px solid var(--border)}
+
+/* ── BENEFITS ── */
+.ben-cards{padding:8px 16px;display:flex;flex-direction:column;gap:12px}
+.ben-card{background:var(--card);border-radius:18px;padding:18px;border:1px solid var(--border);position:relative;overflow:hidden}
+.ben-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--bc,var(--acc2))}
+.ben-row{display:flex;align-items:flex-start;gap:14px}
+.ben-ico{font-size:24px;flex-shrink:0;margin-top:2px}
+.ben-badge{position:absolute;top:13px;right:13px;background:rgba(232,184,75,.12);color:var(--acc);border:1px solid rgba(232,184,75,.2);font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px}
+.ben-name{font-size:14px;font-weight:800;color:var(--t1);margin-bottom:5px;letter-spacing:-.2px}
+.ben-desc{font-size:12px;color:var(--t2);line-height:1.6}
+.ben-link{display:inline-flex;align-items:center;gap:5px;margin-top:10px;color:#30D158;font-size:12px;font-weight:600;text-decoration:none}
+
+/* ── AI ── */
+.ai-body{padding:0 16px}
+.ai-lbl{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--acc);margin-bottom:10px;display:block}
+.mood-wrap{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.mood-chip{padding:9px 15px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid var(--border2);color:var(--t2);background:var(--card);transition:all .18s}
+.mood-chip.on{background:rgba(196,30,58,.18);color:#FF7A7A;border-color:rgba(196,30,58,.35)}
+.mood-chip:active{transform:scale(.92)}
+.budget-wrap{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.budget-wrap input[type=range]{flex:1;-webkit-appearance:none;height:3px;background:linear-gradient(to right,var(--acc2) var(--pct,50%),var(--t4) var(--pct,50%));border-radius:2px;outline:none}
+.budget-wrap input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;background:var(--acc2);border-radius:50%;cursor:pointer;box-shadow:0 0 0 4px rgba(196,30,58,.2)}
+.budget-val{font-size:16px;font-weight:800;color:var(--acc);min-width:90px;text-align:right;letter-spacing:-.3px}
+.ai-go{width:100%;padding:16px;background:linear-gradient(135deg,var(--acc2),var(--acc));border:none;border-radius:14px;color:#fff;font-size:14px;font-weight:800;font-family:inherit;cursor:pointer;margin-bottom:20px;box-shadow:0 6px 24px rgba(196,30,58,.25);transition:transform .12s}
+.ai-go:active{transform:scale(.97)}
+.ai-result{background:linear-gradient(135deg,rgba(232,184,75,.08),rgba(196,30,58,.05));border:1px solid rgba(232,184,75,.18);border-radius:18px;padding:20px;display:none;margin-bottom:20px}
+.air-city{font-size:22px;font-weight:900;color:var(--t1);letter-spacing:-.5px;margin-bottom:8px}
+.air-why{font-size:13px;color:var(--t2);line-height:1.65;margin-bottom:16px;font-style:italic}
+.air-btns{display:flex;gap:8px}
+.air-btn{flex:1;padding:12px;border-radius:12px;border:none;cursor:pointer;font-family:inherit;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:5px;transition:transform .12s;text-decoration:none}
+.air-btn:active{transform:scale(.95)}
+.airzd{background:#B81217;color:#fff}
+.airavia{background:#C94A00;color:#fff}
+.airwatch{background:var(--t4);color:var(--t1);border:1px solid var(--border2)}
+
+/* ── DIARY ── */
+.diary-new{margin:16px;padding:16px;background:linear-gradient(135deg,rgba(196,30,58,.1),rgba(232,184,75,.06));border:1px solid rgba(232,184,75,.18);border-radius:16px;display:flex;align-items:center;gap:14px;cursor:pointer}
+.diary-new:active{opacity:.8}
+.dn-ico{width:42px;height:42px;border-radius:12px;background:rgba(232,184,75,.15);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.dn-ico svg{width:20px;height:20px;fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dn-title{font-size:14px;font-weight:700;color:var(--t1);margin-bottom:3px}
+.dn-sub{font-size:12px;color:var(--t2)}
+.dn-arr{margin-left:auto;color:var(--acc);font-size:20px}
+.diary-cards{padding:0 16px;display:flex;flex-direction:column;gap:14px}
+.dc{background:var(--card);border-radius:18px;overflow:hidden;border:1px solid var(--border)}
+.dc-cover{height:130px;display:flex;align-items:center;justify-content:center;font-size:50px;position:relative}
+.dc-cv{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.85),transparent 50%)}
+.dc-city{position:absolute;bottom:12px;left:16px;font-size:16px;font-weight:800;color:#fff;letter-spacing:-.3px}
+.dc-body{padding:14px}
+.dc-meta{font-size:11px;color:var(--t3);margin-bottom:8px}
+.dc-txt{font-size:13px;color:var(--t1);line-height:1.65;margin-bottom:12px}
+.dc-photos{display:flex;gap:6px;margin-bottom:12px}
+.dc-ph{width:56px;height:56px;border-radius:10px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.dc-more{font-size:11px;font-weight:700;color:var(--t2)}
+.dc-likes{font-size:12px;color:var(--t3);margin-bottom:12px}
+.dc-btns{display:flex;gap:8px}
+.dc-btn{flex:1;padding:10px;border-radius:11px;border:none;cursor:pointer;font-family:inherit;font-size:12px;font-weight:700;transition:transform .12s}
+.dc-btn:active{transform:scale(.95)}
+.dcb-pub{background:linear-gradient(135deg,var(--acc2),#9B1530);color:#fff}
+.dcb-vk{background:#0077FF;color:#fff}
+
+/* ── EVENTS ── */
+.events-list{padding:8px 16px;display:flex;flex-direction:column;gap:12px}
+.ev-card{background:var(--card);border-radius:18px;overflow:hidden;border:1px solid var(--border);cursor:pointer;transition:transform .18s}
+.ev-card:active{transform:scale(.98)}
+.ev-top{height:110px;display:flex;align-items:center;justify-content:center;font-size:44px;position:relative}
+.ev-v{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.75),transparent 50%)}
+.ev-date{position:absolute;top:10px;left:12px;background:var(--acc2);color:#fff;font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px}
+.ev-hot{position:absolute;top:10px;right:12px;background:var(--acc);color:#000;font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px}
+.ev-body{padding:12px 14px 14px}
+.ev-name{font-size:14px;font-weight:800;color:var(--t1);letter-spacing:-.2px;margin-bottom:4px}
+.ev-loc{font-size:12px;color:var(--t2);margin-bottom:10px}
+.ev-foot{display:flex;align-items:center;justify-content:space-between}
+.ev-price{font-size:16px;font-weight:800;color:var(--acc);letter-spacing:-.3px}
+.ev-btn{padding:8px 16px;background:var(--acc2);border:none;border-radius:10px;color:#fff;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:transform .12s}
+.ev-btn:active{transform:scale(.94)}
+
+/* ── GUIDE ── */
+.gdash{
+  padding:52px 18px 100px;
+  padding-top:max(52px, calc(env(safe-area-inset-top,0px) + 16px));
+  overflow-y:auto;
+}
+.gd-cover{height:140px;border-radius:18px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:60px;background:linear-gradient(135deg,#160010,#2d0020,#00001e);margin-bottom:-36px;position:relative}
+.gd-cover::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#F5F5F5 33%,#003DA5 33% 66%,#CC0000 66%)}
+.gd-av{width:72px;height:72px;border-radius:18px;border:2px solid var(--acc);background:var(--card);display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 10px;position:relative;z-index:1;box-shadow:0 0 0 5px rgba(232,184,75,.1)}
+.gd-name{font-size:19px;font-weight:800;color:var(--t1);text-align:center;letter-spacing:-.4px}
+.gd-type{font-size:12px;color:var(--t2);text-align:center;margin-top:3px;margin-bottom:18px}
+.gd-earn{background:linear-gradient(135deg,rgba(48,209,88,.08),rgba(27,79,168,.05));border:1px solid rgba(48,209,88,.14);border-radius:16px;padding:16px;margin-bottom:16px}
+.gde-row{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+.gde-lbl{font-size:12px;color:var(--t2);margin-bottom:2px}
+.gde-sub{font-size:11px;color:var(--t3)}
+.gde-val{font-size:26px;font-weight:900;color:#30D158;letter-spacing:-.6px}
+.gde-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gds{background:rgba(0,0,0,.2);border-radius:10px;padding:10px;text-align:center}
+.gds-v{font-size:16px;font-weight:800;color:var(--t1);letter-spacing:-.3px}
+.gds-l{font-size:10px;color:var(--t3);margin-top:2px;text-transform:uppercase;letter-spacing:.05em}
+.gd-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.gd-btn{padding:14px;border-radius:13px;border:none;cursor:pointer;font-family:inherit;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:7px;transition:transform .12s}
+.gd-btn:active{transform:scale(.95)}
+.gdb-up{background:linear-gradient(135deg,var(--acc2),#9B1530);color:#fff}
+.gdb-pr{background:linear-gradient(135deg,var(--acc),#C49020);color:#000}
+.gdb-st{background:rgba(27,79,168,.14);color:#7BA7E8;border:1px solid rgba(27,79,168,.2)}
+.gdb-rq{background:rgba(48,209,88,.1);color:#30D158;border:1px solid rgba(48,209,88,.16)}
+.gd-sec{font-size:13px;font-weight:700;color:var(--t1);margin-bottom:12px}
+.req-list{display:flex;flex-direction:column;gap:8px;margin-bottom:20px}
+.req-item{background:var(--card2);border-radius:14px;padding:14px;display:flex;align-items:flex-start;gap:12px;border:1px solid var(--border)}
+.req-av{width:38px;height:38px;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.req-name{font-size:13px;font-weight:700;color:var(--t1);margin-bottom:2px}
+.req-dest{font-size:12px;color:#30D158}
+.req-price{font-size:16px;font-weight:800;color:var(--acc);letter-spacing:-.3px;flex-shrink:0}
+.req-btns{display:flex;gap:7px;margin-top:8px}
+.req-btn{flex:1;padding:8px;border-radius:10px;border:none;cursor:pointer;font-family:inherit;font-size:11px;font-weight:700;transition:transform .12s}
+.req-btn:active{transform:scale(.94)}
+.rb-acc{background:#30D158;color:#000}
+.rb-dec{background:var(--t4);color:var(--t2);border:1px solid var(--border)}
+.gd-th{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:16px}
+.gd-thumb{aspect-ratio:9/16;background:var(--card);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:24px;cursor:pointer}
+.upload-zone{border:1.5px dashed rgba(232,184,75,.2);border-radius:14px;padding:24px;text-align:center;cursor:pointer;transition:all .2s;margin-bottom:16px}
+.upload-zone:active{border-color:var(--acc);background:rgba(232,184,75,.04)}
+.uz-icon{width:44px;height:44px;border-radius:12px;background:var(--t4);display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+.uz-icon svg{width:22px;height:22px;fill:none;stroke:var(--t2);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.uz-title{font-size:13px;font-weight:700;color:var(--t1);margin-bottom:4px}
+.uz-sub{font-size:11px;color:var(--t3)}
+
+/* ── MODERATION BADGE ── */
+.mod-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  background:rgba(196,30,58,.12);color:#FF6060;
+  border:1px solid rgba(196,30,58,.22);
+  font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;
+}
+
+/* ── AUTH ── */
+.auth-wrap{padding:52px 22px 100px;display:flex;flex-direction:column;align-items:center}
+.auth-logo{font-size:24px;font-weight:900;color:var(--t1);text-align:center;margin-bottom:6px;letter-spacing:-.5px}
+.auth-logo b{color:var(--acc)}
+.auth-sub{font-size:13px;color:var(--t2);text-align:center;margin-bottom:24px;line-height:1.6}
+.type-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-bottom:24px}
+.type-card{background:var(--card);border-radius:16px;padding:18px 12px;text-align:center;cursor:pointer;border:1.5px solid transparent;transition:all .18s}
+.type-card:active{transform:scale(.95)}
+.type-card.sel{border-color:var(--acc);background:rgba(232,184,75,.08)}
+.tc-ico{font-size:28px;margin-bottom:8px;display:block}
+.tc-name{font-size:13px;font-weight:700;color:var(--t1)}
+.tc-sub{font-size:11px;color:var(--t2);margin-top:3px}
+.fgroup{display:flex;flex-direction:column;gap:5px;width:100%;margin-bottom:12px}
+.fgroup label{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--t3)}
+.fgroup input,.fgroup select,.fgroup textarea{background:var(--card);border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;color:var(--t1);font-family:inherit;font-size:14px;outline:none;transition:border-color .2s;-webkit-appearance:none;width:100%}
+.fgroup input:focus,.fgroup select:focus,.fgroup textarea:focus{border-color:var(--acc)}
+.fgroup input::placeholder{color:var(--t3)}
+.fgroup select option{background:var(--card)}
+.fgroup textarea{resize:none;height:72px}
+.submit-btn{width:100%;padding:16px;background:linear-gradient(135deg,var(--acc2),#9B1530);border:none;border-radius:14px;color:#fff;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;margin-top:6px;transition:transform .12s}
+.submit-btn:active{transform:scale(.97)}
+.divider{display:flex;align-items:center;gap:12px;width:100%;margin:14px 0}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.divider span{font-size:12px;color:var(--t3);white-space:nowrap}
+.social-row{display:flex;gap:10px;width:100%}
+.soc-btn{flex:1;padding:13px;background:var(--card);border:1.5px solid var(--border);border-radius:12px;cursor:pointer;font-size:13px;color:var(--t1);font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .15s}
+.soc-btn:active{background:var(--card2)}
+
+/* ── MORE MENU ── */
+.more-list{padding:8px 16px;display:flex;flex-direction:column;gap:8px}
+.more-item{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:16px;padding:15px;cursor:pointer;border:1px solid var(--border);transition:all .18s}
+.more-item:active{background:var(--card2)}
+.mi-icon{width:40px;height:40px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.mi-icon svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.mi-info{flex:1}
+.mi-name{font-size:14px;font-weight:700;color:var(--t1);margin-bottom:3px;letter-spacing:-.1px}
+.mi-sub{font-size:12px;color:var(--t2);line-height:1.4}
+.mi-arr{color:var(--t3);display:flex;align-items:center;flex-shrink:0}
+.mi-arr svg{width:16px;height:16px;fill:none;stroke:var(--t3);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mi-new{background:rgba(196,30,58,.15);color:#FF6060;font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;flex-shrink:0}
+
+/* ── KEYFRAMES ── */
+@keyframes splashOut{to{opacity:0;pointer-events:none}}
+@keyframes glowP{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+@keyframes flagFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes fillBar{from{width:0}to{width:100%}}
+/* ── BUDGET CALCULATOR ── */
+.budget-screen{padding:0 16px 20px}
+.budget-from-row{display:flex;gap:8px;margin-bottom:14px}
+.budget-from-btn{
+  flex:1;padding:10px 6px;border-radius:12px;
+  background:var(--card);border:1.5px solid var(--border2);
+  color:var(--t2);font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;
+  transition:all .18s;text-align:center;
+}
+.budget-from-btn.on{background:rgba(232,184,75,.14);color:var(--acc);border-color:rgba(232,184,75,.3)}
+.budget-from-btn:active{transform:scale(.93)}
+.days-row{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.days-row label{font-size:11px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--acc);white-space:nowrap}
+.days-row input[type=range]{flex:1;-webkit-appearance:none;height:3px;background:linear-gradient(to right,var(--acc2) var(--pct,50%),var(--t4) var(--pct,50%));border-radius:2px;outline:none}
+.days-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;background:var(--acc2);border-radius:50%;cursor:pointer;box-shadow:0 0 0 4px rgba(196,30,58,.18)}
+.days-val{font-size:16px;font-weight:800;color:var(--acc);min-width:50px;text-align:right}
+.budget-dest-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+.bdest{
+  background:var(--card);border-radius:14px;padding:12px;
+  cursor:pointer;border:1.5px solid transparent;transition:all .18s;
+  display:flex;align-items:center;gap:10px;
+}
+.bdest:active{transform:scale(.96)}
+.bdest.on{border-color:var(--acc);background:rgba(232,184,75,.08)}
+.bdest-emo{font-size:22px;flex-shrink:0}
+.bdest-name{font-size:13px;font-weight:700;color:var(--t1)}
+.bdest-region{font-size:10px;color:var(--t3);margin-top:1px}
+.budget-result{
+  background:linear-gradient(135deg,rgba(232,184,75,.07),rgba(196,30,58,.04));
+  border:1px solid rgba(232,184,75,.18);border-radius:18px;padding:18px;
+  margin-bottom:16px;display:none;
+}
+.br-total-row{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid rgba(232,184,75,.12)}
+.br-total-lbl{font-size:13px;color:var(--t2)}
+.br-total-val{font-size:28px;font-weight:900;color:var(--acc);letter-spacing:-.6px}
+.br-lines{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.br-line{display:flex;justify-content:space-between;align-items:center}
+.br-line-lbl{font-size:13px;color:var(--t2);display:flex;align-items:center;gap:6px}
+.br-line-val{font-size:13px;font-weight:700;color:var(--t1)}
+.br-bar-wrap{height:3px;background:var(--t4);border-radius:2px;margin-top:4px;overflow:hidden}
+.br-bar{height:100%;border-radius:2px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+.br-note{font-size:11px;color:var(--t3);line-height:1.5;margin-bottom:14px;font-style:italic}
+.br-btns{display:flex;gap:8px}
+.br-btn{flex:1;padding:12px;border-radius:12px;border:none;cursor:pointer;font-family:inherit;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:5px;transition:transform .12s;text-decoration:none}
+.br-btn:active{transform:scale(.95)}
+.br-rzd{background:linear-gradient(135deg,#B81217,#881010);color:#fff}
+.br-avia{background:linear-gradient(135deg,#C94A00,#8C3400);color:#fff}
+
+/* ── PARTNERS ── */
+.partners-section{padding:8px 16px 20px}
+.partners-title{font-size:13px;font-weight:700;color:var(--t1);margin-bottom:14px}
+.partners-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.partner-card{
+  background:var(--card);border-radius:16px;padding:16px;
+  border:1px solid var(--border);
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  cursor:pointer;transition:border-color .2s,transform .15s;
+}
+.partner-card:active{transform:scale(.96)}
+.partner-logo{font-size:26px}
+.partner-name{font-size:12px;font-weight:700;color:var(--t1);text-align:center}
+.partner-desc{font-size:10px;color:var(--t3);text-align:center;line-height:1.4}
+.partner-badge{
+  background:rgba(48,209,88,.12);color:#30D158;
+  font-size:10px;font-weight:600;padding:2px 7px;border-radius:20px;
+  border:1px solid rgba(48,209,88,.2);
+}
+
+/* ── ANALYTICS ── */
+.analytics-wrap{padding:0 16px 20px}
+.stat-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.stat-card{background:var(--card);border-radius:14px;padding:14px;border:1px solid var(--border)}
+.sc-val{font-size:22px;font-weight:900;color:var(--acc);letter-spacing:-.5px;margin-bottom:2px}
+.sc-lbl{font-size:11px;color:var(--t3);font-weight:500}
+.sc-trend{font-size:11px;color:#30D158;margin-top:4px;font-weight:600}
+.chart-card{background:var(--card);border-radius:16px;padding:16px;border:1px solid var(--border);margin-bottom:14px}
+.chart-title{font-size:13px;font-weight:700;color:var(--t1);margin-bottom:14px}
+.bar-chart{display:flex;flex-direction:column;gap:10px}
+.bc-row{display:flex;align-items:center;gap:10px}
+.bc-lbl{font-size:11px;color:var(--t2);min-width:66px;flex-shrink:0}
+.bc-bar-wrap{flex:1;height:22px;background:var(--t4);border-radius:6px;overflow:hidden;position:relative}
+.bc-bar{height:100%;border-radius:6px;transition:width .8s cubic-bezier(.4,0,.2,1);display:flex;align-items:center;justify-content:flex-end;padding-right:8px}
+.bc-bar-val{font-size:10px;font-weight:700;color:rgba(255,255,255,.9)}
+.funnel-card{background:var(--card);border-radius:16px;padding:16px;border:1px solid var(--border);margin-bottom:14px}
+.funnel-step{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.funnel-step:last-child{border-bottom:none}
+.funnel-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.funnel-lbl{font-size:12px;color:var(--t2);flex:1}
+.funnel-val{font-size:14px;font-weight:700;color:var(--t1)}
+.funnel-pct{font-size:11px;color:var(--t3);min-width:36px;text-align:right}
+
+/* ── ROSMOLODIOZH SECTION ── */
+.rmz-header{
+  background:linear-gradient(135deg,rgba(27,79,168,.15),rgba(196,30,58,.08));
+  border:1px solid rgba(27,79,168,.2);
+  border-radius:16px;padding:16px;margin-bottom:14px;
+  display:flex;align-items:center;gap:14px;
+}
+.rmz-flag{display:flex;flex-direction:column;width:24px;border-radius:3px;overflow:hidden;flex-shrink:0}
+.rmz-w{height:8px;background:#F5F5F5}
+.rmz-b{height:8px;background:#003DA5}
+.rmz-r{height:8px;background:#CC0000}
+.rmz-info{}
+.rmz-title{font-size:14px;font-weight:700;color:var(--t1);margin-bottom:2px}
+.rmz-sub{font-size:11px;color:var(--t2)}
+.route-cards{display:flex;flex-direction:column;gap:10px}
+.route-card{
+  background:var(--card);border-radius:16px;padding:14px;
+  border:1px solid var(--border);cursor:pointer;
+  transition:border-color .2s;
+}
+.route-card:active{border-color:var(--acc)}
+.rc-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px}
+.rc-name{font-size:13px;font-weight:700;color:var(--t1);letter-spacing:-.1px}
+.rc-badge{
+  background:rgba(232,184,75,.12);color:var(--acc);
+  font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;
+  border:1px solid rgba(232,184,75,.2);flex-shrink:0;
+}
+.rc-desc{font-size:12px;color:var(--t2);line-height:1.55;margin-bottom:10px}
+.rc-meta{display:flex;gap:12px}
+.rc-m{font-size:11px;color:var(--t3);display:flex;align-items:center;gap:4px}
+.rc-cta{
+  width:100%;margin-top:10px;padding:11px;border-radius:11px;
+  background:linear-gradient(135deg,var(--acc2),#9B1530);color:#fff;
+  border:none;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;
+  transition:transform .12s;
+}
+.rc-cta:active{transform:scale(.97)}
+
+/* ── KEYFRAMES ── */
+@keyframes splashOut{to{opacity:0;pointer-events:none}}
+@keyframes glowP{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+@keyframes flagFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes fillBar{from{width:0}to{width:100%}}
+
+</style>
+</head>
+<body>
+
+<!-- SVG SPRITE -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-home" viewBox="0 0 24 24" fill="none"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H5a1 1 0 01-1-1V9.5z" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 21V12h6v9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-map" viewBox="0 0 24 24" fill="none"><polygon points="1,6 1,22 8,18 16,22 23,18 23,2 16,6 8,2" stroke-linecap="round" stroke-linejoin="round"/><line x1="8" y1="2" x2="8" y2="18" stroke-linecap="round"/><line x1="16" y1="6" x2="16" y2="22" stroke-linecap="round"/></symbol>
+<symbol id="i-bm" viewBox="0 0 24 24" fill="none"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2v16z" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24" fill="none"><line x1="3" y1="7" x2="21" y2="7" stroke-linecap="round"/><line x1="3" y1="12" x2="21" y2="12" stroke-linecap="round"/><line x1="3" y1="17" x2="21" y2="17" stroke-linecap="round"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24" fill="none"><line x1="12" y1="5" x2="12" y2="19" stroke-linecap="round"/><line x1="5" y1="12" x2="19" y2="12" stroke-linecap="round"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65" stroke-linecap="round"/></symbol>
+<symbol id="i-sound-on" viewBox="0 0 24 24" fill="none"><polygon points="11,5 6,9 2,9 2,15 6,15 11,19" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.54 8.46a5 5 0 010 7.07" stroke-linecap="round"/><path d="M19.07 4.93a10 10 0 010 14.14" stroke-linecap="round"/></symbol>
+<symbol id="i-sound-off" viewBox="0 0 24 24" fill="none"><polygon points="11,5 6,9 2,9 2,15 6,15 11,19" stroke-linecap="round" stroke-linejoin="round"/><line x1="23" y1="9" x2="17" y2="15" stroke-linecap="round"/><line x1="17" y1="9" x2="23" y2="15" stroke-linecap="round"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24" fill="none"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24" fill="none"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z" stroke-linecap="round" stroke-linejoin="round"/><line x1="7" y1="7" x2="7.01" y2="7" stroke-linecap="round" stroke-width="2.5"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24" fill="none"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49" stroke-linecap="round"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49" stroke-linecap="round"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" stroke-linecap="round"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87" stroke-linecap="round"/><path d="M16 3.13a4 4 0 010 7.75" stroke-linecap="round"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24" fill="none"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" stroke-linecap="round" stroke-linejoin="round"/><line x1="4" y1="22" x2="4" y2="15" stroke-linecap="round"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12" stroke-linecap="round"/><line x1="12" y1="16" x2="12.01" y2="16" stroke-linecap="round" stroke-width="2"/></symbol>
+<symbol id="i-arrow-left" viewBox="0 0 24 24" fill="none"><line x1="19" y1="12" x2="5" y2="12" stroke-linecap="round" stroke-linejoin="round"/><polyline points="12,19 5,12 12,5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none"><polyline points="9,18 15,12 9,6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24" fill="none"><polyline points="20,6 9,17 4,12" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-train" viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="16" height="16" rx="3"/><path d="M8 3v16M16 3v16M4 11h16" stroke-linecap="round"/><path d="M8 22l-2 2M16 22l2 2" stroke-linecap="round"/></symbol>
+<symbol id="i-plane" viewBox="0 0 24 24" fill="none"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 00-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12" stroke-linecap="round"/><line x1="12" y1="8" x2="12.01" y2="8" stroke-linecap="round" stroke-width="2"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24" fill="none"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="10" r="3"/></symbol>
+<symbol id="i-gift" viewBox="0 0 24 24" fill="none"><polyline points="20,12 20,22 4,22 4,12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7" stroke-linecap="round"/><path d="M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"/></symbol>
+<symbol id="i-trophy" viewBox="0 0 24 24" fill="none"><path d="M6 9H4.5a2.5 2.5 0 010-5H6"/><path d="M18 9h1.5a2.5 2.5 0 000-5H18"/><path d="M4 22h16M10 14.66V17c0 .55-.47 1.01-1 1.3C7.9 18.8 7 20.07 7 22M14 14.66V17c0 .55.47 1.01 1 1.3 1.1.5 2 1.77 2 3.7M18 2H6v7a6 6 0 0012 0V2z" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6" stroke-linecap="round"/><line x1="8" y1="2" x2="8" y2="6" stroke-linecap="round"/><line x1="3" y1="10" x2="21" y2="10" stroke-linecap="round"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24" fill="none"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24" fill="none"><polyline points="16,16 12,12 8,16" stroke-linecap="round" stroke-linejoin="round"/><line x1="12" y1="12" x2="12" y2="21" stroke-linecap="round"/><path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-zap" viewBox="0 0 24 24" fill="none"><polygon points="13,2 3,14 12,14 11,22 21,10 12,10" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24" fill="none"><line x1="18" y1="20" x2="18" y2="10" stroke-linecap="round" stroke-width="2"/><line x1="12" y1="20" x2="12" y2="4" stroke-linecap="round" stroke-width="2"/><line x1="6" y1="20" x2="6" y2="14" stroke-linecap="round" stroke-width="2"/></symbol>
+<symbol id="i-inbox" viewBox="0 0 24 24" fill="none"><polyline points="22,12 16,12 14,15 10,15 8,12 2,12"/><path d="M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-vk" viewBox="0 0 24 24" fill="none"><path d="M2 7h4.5s3.5 8 5 8 1-2 1-4 0-4 2-4h3s-1 0-1 2-2 6-2 6 3 3 4 4-1 1-2 1h-3s-1 0-3-3c0 0-1 3-4 3H3s1-1 2-3 3-6 1-7S2 7 2 7z" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24" fill="none"><line x1="22" y1="2" x2="11" y2="13" stroke-linecap="round" stroke-linejoin="round"/><polygon points="22,2 15,22 11,13 2,9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24" fill="none"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71" stroke-linecap="round"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71" stroke-linecap="round"/></symbol>
+</svg>
+
+<div class="phone">
+ <div class="notch"></div>
+ <div class="sw">
+
+  <!-- SPLASH -->
+  <div id="splash">
+   <div class="sp-flag"><div class="sp-flag-w"></div><div class="sp-flag-b"></div><div class="sp-flag-r"></div></div>
+   <div class="sp-wordmark">Россия <span>в кадре</span></div>
+   <div class="sp-tagline">Путешествуй через видео</div>
+   <div class="sp-bar"><div class="sp-fill"></div></div>
+  </div>
+
+  <div id="app">
+   <div id="toast"></div>
+
+   <!-- PUSH NOTIFICATION -->
+   <div id="pushNotif">
+    <div class="pn-icon">🔔</div>
+    <div class="pn-body">
+     <div class="pn-title" id="pushTitle">Первый снег в Шерегеше!</div>
+     <div class="pn-text" id="pushText">Открытие сезона через 2 недели 🎿</div>
+    </div>
+    <button class="pn-close" onclick="closePush()">✕</button>
+   </div>
+
+   <!-- PANELS -->
+   <div class="panel-veil" id="panelVeil" onclick="closeAllPanels()"></div>
+   <div class="bottom-panel" id="cityPanel"><div class="bp-handle"></div><div class="city-scroll" id="cityContent"></div></div>
+   <div class="bottom-panel" id="sharePanel" style="z-index:310">
+    <div class="bp-handle"></div>
+    <div class="share-title">Поделиться</div>
+    <div class="share-grid">
+     <div class="share-item" onclick="shareVia('vk')"><div class="share-ico" style="background:#0077FF"><svg width="24" height="24"><use href="#i-vk" stroke="#fff" stroke-width="1.8"/></svg></div><div class="share-lbl">ВКонтакте</div></div>
+     <div class="share-item" onclick="shareVia('tg')"><div class="share-ico" style="background:#0088CC"><svg width="24" height="24"><use href="#i-send" stroke="#fff" stroke-width="1.8"/></svg></div><div class="share-lbl">Telegram</div></div>
+     <div class="share-item" onclick="shareVia('copy')"><div class="share-ico" style="background:#2a2a38"><svg width="24" height="24"><use href="#i-link" stroke="#fff" stroke-width="1.8"/></svg></div><div class="share-lbl">Ссылка</div></div>
+     <div class="share-item" onclick="shareVia('story')"><div class="share-ico" style="background:linear-gradient(135deg,#f09433,#dc2743,#bc1888)"><svg width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="#fff"/></svg></div><div class="share-lbl">История</div></div>
+    </div>
+   </div>
+
+   <!-- AUTHOR PAGE -->
+   <div id="authorPage">
+    <div class="ap-cover" id="apCover"><div class="ap-cover-bg" id="apCoverBg"></div><div class="ap-cover-grad"></div><button class="ap-back" onclick="closeAuthor()"><svg width="18" height="18"><use href="#i-arrow-left" stroke="#fff" stroke-width="2"/></svg></button></div>
+    <div class="ap-body">
+     <div class="ap-av" id="apAv"></div>
+     <div class="ap-name" id="apName"></div>
+     <div class="ap-verify"><svg width="12" height="12"><use href="#i-check" stroke="#30D158" stroke-width="2.5"/></svg>Проверенный автор</div><br>
+     <div class="ap-region" id="apRegion"></div>
+     <div class="ap-bio" id="apBio"></div>
+     <div class="ap-earn"><div><div class="ae-lbl">Заработано за месяц</div><div class="ae-sub" id="apEarnSub"></div></div><div class="ae-val" id="apEarnVal"></div></div>
+     <div class="ap-stats" id="apStats"></div>
+     <div class="ap-cta-row">
+      <button class="ap-cta apc-main" onclick="showToast('Открываю Telegram...')"><svg width="14" height="14"><use href="#i-send" stroke="#fff" stroke-width="1.8"/></svg>Написать</button>
+      <button class="ap-cta apc-sec" onclick="showToast('Выбери дату тура!')"><svg width="14" height="14"><use href="#i-cal" stroke='var(--acc)' stroke-width="1.8"/></svg>Записаться</button>
+     </div>
+     <span class="sec-label">Видео автора</span>
+     <div class="ap-vgrid" id="apVGrid"></div>
+     <span class="sec-label" style="margin-top:16px">Отзывы туристов</span>
+     <div class="ap-revs" id="apRevs"></div>
+    </div>
+   </div>
+
+   <!-- ══ FEED ══ -->
+   <div class="view active" id="feed-view">
+    <div class="feed-header">
+     <div class="feed-top-row">
+      <div class="feed-logo-wrap">
+       <div class="feed-flag-mini"><div class="ffm-w"></div><div class="ffm-b"></div><div class="ffm-r"></div></div>
+       <div class="feed-logo-text">
+        <div class="flt-main">Россия в кадре</div>
+        <div class="flt-sub">Туристическая платформа</div>
+       </div>
+      </div>
+      <div class="feed-actions">
+       <button id="soundBtn" onclick="toggleSound()">
+        <svg width="18" height="18" id="soundIcon"><use href="#i-sound-off" stroke="#fff" stroke-width="1.8"/></svg>
+       </button>
+       <button class="feed-icon-btn" onclick="showToast('Поиск маршрутов...')">
+        <svg width="17" height="17"><use href="#i-search" stroke="#fff" stroke-width="1.8"/></svg>
+       </button>
+      </div>
+     </div>
+     <div class="feed-tabs-row">
+      <div class="feed-tab on" onclick="filterFeed('all',this)">Для тебя</div>
+      <div class="feed-tab" onclick="filterFeed('top',this)">Топ</div>
+      <div class="feed-tab" onclick="filterFeed('guides',this)">Гиды</div>
+      <div class="feed-tab" onclick="filterFeed('new',this)">Новое</div>
+     </div>
+    </div>
+    <div class="reel-wrap" id="reelWrap"><div class="reel-track" id="reelTrack"></div></div>
+    <div class="nav">
+     <div class="ni on" onclick="navTo('feed-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-home"/></svg></div><div class="ni-lbl">Лента</div></div>
+     <div class="ni" onclick="navTo('explore-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-map"/></svg></div><div class="ni-lbl">Регионы</div></div>
+     <div class="nav-center" onclick="navTo('guide-view')"><svg viewBox="0 0 24 24" width="18" height="18"><use href="#i-plus"/></svg></div>
+     <div class="ni" onclick="navTo('wish-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-bm"/></svg></div><div class="ni-lbl">Вишлист</div></div>
+     <div class="ni" onclick="navTo('more-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-menu"/></svg></div><div class="ni-lbl">Ещё</div></div>
+    </div>
+   </div>
+
+   <!-- ══ EXPLORE ══ -->
+   <div class="view" id="explore-view">
+    <div class="page-hd">
+     <div class="back-row"><button class="back-ico" onclick="navTo('feed-view')"><svg width="18" height="18"><use href="#i-arrow-left"/></svg></button><div class="page-title">Регионы России</div></div>
+     <div class="sbox"><svg width="16" height="16"><use href="#i-search"/></svg><input type="text" id="regionSearch" placeholder="Найти регион или город..." oninput="filterRegions(this.value)"></div>
+     <div class="chips"><div class="chip on">Все</div><div class="chip">Горы</div><div class="chip">Север</div><div class="chip">Природа</div><div class="chip">История</div></div>
+    </div>
+    <div class="scroll-body">
+     <div class="rg-grid">
+      <div class="rg-card" onclick="jumpReel(0)" style="background:linear-gradient(160deg,#1a004a,#3d0080)"><div class="rgc-inner"><div class="rgc-emo">⛷️</div><div class="rgc-ov"></div><div class="rgc-badge" style="background:var(--acc);color:#000">ТОП</div></div><div class="rgc-info"><div class="rgc-name">Шерегеш</div><div class="rgc-meta">🎬 2 видео · Горнолыжный рай</div></div></div>
+      <div class="rg-card" onclick="jumpReel(2)" style="background:linear-gradient(160deg,#4a1800,#8b2800)"><div class="rgc-inner"><div class="rgc-emo">🏔️</div><div class="rgc-ov"></div></div><div class="rgc-info"><div class="rgc-name">Дагестан</div><div class="rgc-meta">🎬 2 видео · Горы и каньоны</div></div></div>
+      <div class="rg-card" onclick="jumpReel(4)" style="background:linear-gradient(160deg,#00204a,#003d8b)"><div class="rgc-inner"><div class="rgc-emo">🌌</div><div class="rgc-ov"></div></div><div class="rgc-info"><div class="rgc-name">Мурманск</div><div class="rgc-meta">🎬 2 видео · Арктика</div></div></div>
+      <div class="rg-card" onclick="jumpReel(6)" style="background:linear-gradient(160deg,#004a20,#008b3d)"><div class="rgc-inner"><div class="rgc-emo">🌿</div><div class="rgc-ov"></div><div class="rgc-badge" style="background:var(--acc2);color:#fff">🔥</div></div><div class="rgc-info"><div class="rgc-name">Алтай</div><div class="rgc-meta">🎬 2 видео · Горы и реки</div></div></div>
+      <div class="rg-card rg-wide" onclick="navTo('map-view')" style="background:linear-gradient(160deg,#1a0a00,#3d1a00,#0a001a)">
+       <div class="rgc-inner">
+        <div style="position:relative;z-index:1;text-align:center;padding:0 20px;display:flex;flex-direction:column;align-items:center;gap:6px">
+         <div style="display:flex;gap:4px"><div style="width:10px;height:24px;background:#F5F5F5;border-radius:2px"></div><div style="width:10px;height:24px;background:#003DA5;border-radius:2px"></div><div style="width:10px;height:24px;background:#CC0000;border-radius:2px"></div></div>
+         <div style="font-size:16px;font-weight:900;color:#fff;letter-spacing:-.3px">Моя карта России</div>
+         <div style="font-size:11px;color:rgba(255,255,255,.55);font-weight:500">0 из 85 регионов посещено</div>
+        </div>
+        <div class="rgc-ov"></div>
+       </div>
+      </div>
+     </div>
+    </div>
+    <div class="nav">
+     <div class="ni" onclick="navTo('feed-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-home"/></svg></div><div class="ni-lbl">Лента</div></div>
+     <div class="ni on" onclick="navTo('explore-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-map"/></svg></div><div class="ni-lbl">Регионы</div></div>
+     <div class="nav-center" onclick="navTo('guide-view')"><svg viewBox="0 0 24 24" width="18" height="18"><use href="#i-plus"/></svg></div>
+     <div class="ni" onclick="navTo('wish-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-bm"/></svg></div><div class="ni-lbl">Вишлист</div></div>
+     <div class="ni" onclick="navTo('more-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-menu"/></svg></div><div class="ni-lbl">Ещё</div></div>
+    </div>
+   </div>
+
+   <!-- ══ WISHLIST ══ -->
+   <div class="view" id="wish-view">
+    <div class="page-hd"><div class="back-row"><button class="back-ico" onclick="navTo('feed-view')"><svg width="18" height="18"><use href="#i-arrow-left"/></svg></button><div class="page-title">Хочу сюда</div></div><div class="page-sub">Сохраняй места из ленты — планируй поездку</div></div>
+    <div class="scroll-body"><div class="wish-grid" id="wishGrid"></div><div class="wish-empty" id="wishEmpty"><div class="we-icon"><svg width="26" height="26"><use href="#i-bm" stroke="var(--t2)" stroke-width="1.6"/></svg></div><div class="we-title">Вишлист пуст</div><div class="we-sub">Нажми на иконку метки в ленте чтобы сохранить место</div></div></div>
+    <div class="nav">
+     <div class="ni" onclick="navTo('feed-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-home"/></svg></div><div class="ni-lbl">Лента</div></div>
+     <div class="ni" onclick="navTo('explore-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-map"/></svg></div><div class="ni-lbl">Регионы</div></div>
+     <div class="nav-center" onclick="navTo('guide-view')"><svg viewBox="0 0 24 24" width="18" height="18"><use href="#i-plus"/></svg></div>
+     <div class="ni on" onclick="navTo('wish-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-bm"/></svg></div><div class="ni-lbl">Вишлист</div></div>
+     <div class="ni" onclick="navTo('more-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-menu"/></svg></div><div class="ni-lbl">Ещё</div></div>
+    </div>
+   </div>
+
+   <!-- ══ MORE ══ -->
+   <div class="view" id="more-view">
+    <div class="page-hd"><div class="back-row"><button class="back-ico" onclick="navTo('feed-view')"><svg width="18" height="18"><use href="#i-arrow-left"/></svg></button><div class="page-title">Россия в кадре</div></div></div>
+    <div class="scroll-body"><div class="more-list">
+     <div class="more-item" onclick="navTo('ai-view')"><div class="mi-icon" style="background:linear-gradient(135deg,#8B1A1A,var(--acc2))"><svg width="20" height="20"><use href="#i-zap" stroke="#fff" stroke-width="1.7"/></svg></div><div class="mi-info"><div class="mi-name">Удиви меня</div><div class="mi-sub">ИИ подберёт маршрут по настроению и бюджету</div></div><div class="mi-arr"><svg width="16" height="16"><use href="#i-arrow-right"/></svg></div></div>
+     <div class="more-item" onclick="navTo('events-view')"><div class="mi-icon" style="background:linear-gradient(135deg,#8B5A00,#C07A00)"><svg width="20" height="20"><use href="#i-cal" stroke="#fff" stroke-width="1.7"/></svg></div><div class="mi-info"><div class="mi-name">Афиша событий</div><div class="mi-sub">Фестивали, открытие сезонов, горящие туры</div></div><div class="mi-new">Новое</div><div class="mi-arr"><svg width="16" height="16"><use href="#i-arrow-right"/></svg></div></div>
+     <div class="more-item" onclick="navTo('companion-view')"><div class="mi-icon" style="background:linear-gradient(135deg,#006630,#009945)"><svg width="20" height="20"><use href="#i-users" stroke="#fff" stroke-width="1.7"/></svg></div><div class="mi-info"><div class="mi-name">Едем вместе</div><div class="mi-sub">Найди попутчика — вместе дешевле и веселее</div></div><div class="mi-arr"><svg width="16" height="16"><use href="#i-arrow-right"/></svg></div></div>
+     <div class="more-item" onclick="navTo('diary-view')"><div class="mi-icon" style="background:linear-gradient(135deg,#1B2F6B,#2B4AA8)"><svg width="20" height="20"><use href="#i-edit" stroke="#fff" stroke-width="1.7"/></svg></div><div class="mi-info"><div class="mi-name">Дневник поездки</div><div class="mi-sub">Публикуй фото и впечатления</div></div><div class="mi-arr"><svg width="16" height="16"><use href="#i-arrow-right"/></svg></div></div>
+     <div class="more-item" onclick="navTo('challenge-view')"><div class="mi-icon" style="background:linear-gradient(135deg,#6B4A00,#C49020)"><svg width="20" height="20"><use href="#i-trophy" stroke="#fff" stroke-width="1.7"/></svg></div><div class="mi-info"><div class="mi-name">Челленджи</div><div class="mi-sub">Задания и бейджи путешественника</div></div><div class="mi-arr"><svg width="16" height="16"><use href="#i-arrow-right"/></svg></div></div>
+     <div class="more-item" onclick="navTo('map-view')"><div class="mi-icon" style="background:linear-gradient(135deg,#003DA5,#1B6AD4)"><svg width="20" height="20"><use href="#i-pin" stroke="#fff" stroke-width="1.7"/></svg></div><div class="mi-info"><div class="mi-name">Моя карта России</div><div class="mi-sub">Отмечай регионы где побывал</div></div><div class="mi-arr"><svg width="16" height="16"><use href="#i-arrow-right"/></svg></div></div>
+     <div class="more-item" onclick="navTo('benefits-view')"><div class="mi-icon" style="background:linear-gradient(135deg,#7A0020,#CC0035)"><svg width="20" height="20"><use href="#i-gift" stroke="#fff" stroke-width="1.7"/></svg></div><div class="mi-info"><div class="mi-name">Льготы и скидки</div><div class="mi-sub">Официальные программы до 35 лет</div></div><div class="mi-arr"><svg width="16" height="16"><use href="#i-arrow-right"/></svg></div></div>
+     <div class="more-item" onclick="navTo('budget-view')"><div class="mi-icon" style="background:linear-gradient(135deg,#4A3200,#8B6000)"><svg width="20" height="20"><use href="#i-chart" stroke="#fff" stroke-width="1.7"/></svg></div><div class="mi-info"><div class="mi-name">Калькулятор поездки</div><div class="mi-sub">Узнай точную стоимость маршрута</div></div><div class="mi-new">Новое</div><div class="mi-arr"><svg width="16" height="16"><use href="#i-arrow-right"/></svg></div></div>
+     <div class="more-item" onclick="navTo('analytics-view')"><div class="mi-icon" style="background:linear-gradient(135deg,#003580,#1B4FA8)"><svg width="20" height="20"><use href="#i-chart" stroke="#fff" stroke-width="1.7"/></svg></div><div class="mi-info"><div class="mi-name">Аналитика регионов</div><div class="mi-sub">Статистика туристского интереса</div></div><div class="mi-arr"><svg width="16" height="16"><use href="#i-arrow-right"/></svg></div></div>
+     <div class="more-item" onclick="navTo('partners-view')"><div class="mi-icon" style="background:linear-gradient(135deg,#1a3a00,#2d6600)"><svg width="20" height="20"><use href="#i-check" stroke="#fff" stroke-width="1.7"/></svg></div><div class="mi-info"><div class="mi-name">Партнёры платформы</div><div class="mi-sub">РЖД, Авиасейлс, Яндекс, Пушкинская карта</div></div><div class="mi-arr"><svg width="16" height="16"><use href="#i-arrow-right"/></svg></div></div>
+     <div class="more-item" onclick="navTo('rmz-view')"><div class="mi-icon" style="background:linear-gradient(135deg,#003DA5,#CC0000)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></div><div class="mi-info"><div class="mi-name">Больше чем путешествие</div><div class="mi-sub">Официальные маршруты Росмолодёжи</div></div><div class="mi-arr"><svg width="16" height="16"><use href="#i-arrow-right"/></svg></div></div>
+    </div></div>
+    <div class="nav">
+     <div class="ni" onclick="navTo('feed-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-home"/></svg></div><div class="ni-lbl">Лента</div></div>
+     <div class="ni" onclick="navTo('explore-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-map"/></svg></div><div class="ni-lbl">Регионы</div></div>
+     <div class="nav-center" onclick="navTo('guide-view')"><svg viewBox="0 0 24 24" width="18" height="18"><use href="#i-plus"/></svg></div>
+     <div class="ni" onclick="navTo('wish-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-bm"/></svg></div><div class="ni-lbl">Вишлист</div></div>
+     <div class="ni on" onclick="navTo('more-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-menu"/></svg></div><div class="ni-lbl">Ещё</div></div>
+    </div>
+   </div>
+
+   <!-- ══ MAP ══ -->
+   <div class="view" id="map-view">
+    <div class="page-hd"><div class="back-row"><button class="back-ico" onclick="navTo('more-view')"><svg width="18" height="18"><use href="#i-arrow-left"/></svg></button><div class="page-title">Моя карта России</div></div><div class="page-sub">Отмечай где побывал — собери все 85 регионов!</div></div>
+    <div class="scroll-body"><div class="map-prog"><div class="mp-row"><div class="mp-lbl">Посещено регионов</div><div class="mp-val" id="mapVal">0 / 85</div></div><div class="mp-bar"><div class="mp-fill" id="mapFill" style="width:0%"></div></div></div><div class="rl-list" id="regionList"></div></div>
+    <div class="nav">
+     <div class="ni" onclick="navTo('feed-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-home"/></svg></div><div class="ni-lbl">Лента</div></div>
+     <div class="ni on" onclick="navTo('explore-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-map"/></svg></div><div class="ni-lbl">Регионы</div></div>
+     <div class="nav-center" onclick="navTo('guide-view')"><svg viewBox="0 0 24 24" width="18" height="18"><use href="#i-plus"/></svg></div>
+     <div class="ni" onclick="navTo('wish-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-bm"/></svg></div><div class="ni-lbl">Вишлист</div></div>
+     <div class="ni" onclick="navTo('more-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-menu"/></svg></div><div class="ni-lbl">Ещё</div></div>
+    </div>
+   </div>
+
+   <!-- ══ AI ══ -->
+   <div class="view" id="ai-view">
+    <div class="page-hd"><div class="back-row"><button class="back-ico" onclick="navTo('more-view')"><svg width="18" height="18"><use href="#i-arrow-left"/></svg></button><div class="page-title">Удиви меня</div></div><div class="page-sub">Скажи что хочешь — подберём маршрут</div></div>
+    <div class="scroll-body"><div class="ai-body">
+     <span class="ai-lbl">Настроение поездки</span>
+     <div class="mood-wrap"><div class="mood-chip on" onclick="pickMood(this)">🏔️ Горы</div><div class="mood-chip" onclick="pickMood(this)">❄️ Север</div><div class="mood-chip" onclick="pickMood(this)">🌿 Природа</div><div class="mood-chip" onclick="pickMood(this)">🏛️ История</div><div class="mood-chip" onclick="pickMood(this)">🍽️ Гастрономия</div><div class="mood-chip" onclick="pickMood(this)">🎭 Культура</div><div class="mood-chip" onclick="pickMood(this)">🎿 Активный</div><div class="mood-chip" onclick="pickMood(this)">📸 Для контента</div></div>
+     <span class="ai-lbl">Бюджет на человека</span>
+     <div class="budget-wrap"><input type="range" id="budgetSlider" min="3000" max="50000" value="15000" step="1000" oninput="updateBudget(this.value)"><div class="budget-val" id="budgetVal">15 000 ₽</div></div>
+     <span class="ai-lbl">Длительность</span>
+     <div class="mood-wrap" style="margin-bottom:24px"><div class="mood-chip on" onclick="pickDur(this)">1–2 дня</div><div class="mood-chip" onclick="pickDur(this)">3–5 дней</div><div class="mood-chip" onclick="pickDur(this)">Неделя+</div></div>
+     <button class="ai-go" onclick="runAI()">✨ Подобрать маршрут</button>
+     <div class="ai-result" id="aiResult"><div class="air-city" id="airCity"></div><div class="air-why" id="airWhy"></div><div class="air-btns"><a id="airRzd" href="#" target="_blank" class="air-btn airzd"><svg width="13" height="13"><use href="#i-train" stroke="#fff" stroke-width="1.8"/></svg>РЖД</a><a id="airAvia" href="#" target="_blank" class="air-btn airavia"><svg width="13" height="13"><use href="#i-plane" stroke="#fff" stroke-width="1.8"/></svg>Авиа</a><div class="air-btn airwatch" id="airWatch">▶ Видео</div></div></div>
+    </div></div>
+    <div class="nav">
+     <div class="ni" onclick="navTo('feed-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-home"/></svg></div><div class="ni-lbl">Лента</div></div>
+     <div class="ni" onclick="navTo('explore-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-map"/></svg></div><div class="ni-lbl">Регионы</div></div>
+     <div class="nav-center" onclick="navTo('guide-view')"><svg viewBox="0 0 24 24" width="18" height="18"><use href="#i-plus"/></svg></div>
+     <div class="ni" onclick="navTo('wish-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-bm"/></svg></div><div class="ni-lbl">Вишлист</div></div>
+     <div class="ni on" onclick="navTo('more-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-menu"/></svg></div><div class="ni-lbl">Ещё</div></div>
+    </div>
+   </div>
+
+   <!-- ══ EVENTS ══ -->
+   <div class="view" id="events-view">
+    <div class="page-hd"><div class="back-row"><button class="back-ico" onclick="navTo('more-view')"><svg width="18" height="18"><use href="#i-arrow-left"/></svg></button><div class="page-title">Афиша событий</div></div><div class="chips"><div class="chip on">Все</div><div class="chip">Фестивали</div><div class="chip">Сезонные</div><div class="chip">Горящие</div></div></div>
+    <div class="scroll-body"><div class="events-list">
+     <div class="ev-card"><div class="ev-top" style="background:linear-gradient(135deg,#1a004a,#6600cc)">❄️<div class="ev-v"></div><div class="ev-date">1–10 дек</div><div class="ev-hot">🔥 Горит</div></div><div class="ev-body"><div class="ev-name">Открытие сезона в Шерегеше</div><div class="ev-loc">📍 Кемеровская область</div><div class="ev-foot"><div class="ev-price">от 8 500 ₽</div><button class="ev-btn" onclick="showToast('Открываю тур...')">Смотреть</button></div></div></div>
+     <div class="ev-card"><div class="ev-top" style="background:linear-gradient(135deg,#001a2a,#0066cc)">🌌<div class="ev-v"></div><div class="ev-date">Дек–Фев</div></div><div class="ev-body"><div class="ev-name">Сезон северного сияния</div><div class="ev-loc">📍 Мурманская область</div><div class="ev-foot"><div class="ev-price">от 6 200 ₽</div><button class="ev-btn" onclick="showToast('Открываю событие...')">Смотреть</button></div></div></div>
+     <div class="ev-card"><div class="ev-top" style="background:linear-gradient(135deg,#4a1800,#cc4400)">🍖<div class="ev-v"></div><div class="ev-date">Июль</div></div><div class="ev-body"><div class="ev-name">Фестиваль «Вкус Дагестана»</div><div class="ev-loc">📍 Махачкала</div><div class="ev-foot"><div class="ev-price">Бесплатно</div><button class="ev-btn" onclick="showToast('Подробнее...')">Подробнее</button></div></div></div>
+     <div class="ev-card"><div class="ev-top" style="background:linear-gradient(135deg,#004a20,#00cc66)">🌊<div class="ev-v"></div><div class="ev-date">Июнь–Авг</div><div class="ev-hot">−30%</div></div><div class="ev-body"><div class="ev-name">Горящие туры на Алтай</div><div class="ev-loc">📍 Республика Алтай</div><div class="ev-foot"><div class="ev-price">от 12 000 ₽</div><button class="ev-btn" onclick="showToast('Горящий тур!')">Купить</button></div></div></div>
+    </div></div>
+    <div class="nav">
+     <div class="ni" onclick="navTo('feed-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-home"/></svg></div><div class="ni-lbl">Лента</div></div>
+     <div class="ni" onclick="navTo('explore-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-map"/></svg></div><div class="ni-lbl">Регионы</div></div>
+     <div class="nav-center" onclick="navTo('guide-view')"><svg viewBox="0 0 24 24" width="18" height="18"><use href="#i-plus"/></svg></div>
+     <div class="ni" onclick="navTo('wish-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-bm"/></svg></div><div class="ni-lbl">Вишлист</div></div>
+     <div class="ni on" onclick="navTo('more-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-menu"/></svg></div><div class="ni-lbl">Ещё</div></div>
+    </div>
+   </div>
+
+   <!-- ══ CHALLENGES ══ -->
+   <div class="view" id="challenge-view">
+    <div class="page-hd"><div class="back-row"><button class="back-ico" onclick="navTo('more-view')"><svg width="18" height="18"><use href="#i-arrow-left"/></svg></button><div class="page-title">Челленджи</div></div><div class="page-sub">Выполняй задания и собирай бейджи</div></div>
+    <div class="scroll-body"><div class="chal-list">
+     <div class="chal-card" style="--cc:var(--acc)"><div class="chal-head"><div class="chal-ico">🌟</div><div><div class="chal-title">Первые шаги</div><div class="chal-desc">Посети 3 разных региона России</div></div></div><div class="chal-prog-row"><span>Прогресс</span><span>1 / 3</span></div><div class="chal-bar"><div class="chal-fill" style="width:33%;background:var(--acc)"></div></div><div class="chal-pill" style="background:rgba(232,184,75,.12);color:var(--acc);border:1px solid rgba(232,184,75,.25)">🥉 Бейдж: Первопроходец</div><button class="chal-btn" onclick="navTo('explore-view')">Найти регион →</button></div>
+     <div class="chal-card" style="--cc:#30D158"><div class="chal-head"><div class="chal-ico">🎬</div><div><div class="chal-title">Создатель</div><div class="chal-desc">Сними и загрузи видео о поездке</div></div></div><div class="chal-prog-row"><span>Прогресс</span><span>0 / 1</span></div><div class="chal-bar"><div class="chal-fill" style="width:0%;background:#30D158"></div></div><div class="chal-pill" style="background:rgba(48,209,88,.1);color:#30D158;border:1px solid rgba(48,209,88,.22)">🎥 Бейдж: Видеоблогер</div><button class="chal-btn" onclick="navTo('guide-view')">Загрузить видео →</button></div>
+     <div class="chal-card" style="--cc:var(--acc3)"><div class="chal-head"><div class="chal-ico">🗺️</div><div><div class="chal-title">Исследователь</div><div class="chal-desc">Закрась 10 регионов на карте</div></div></div><div class="chal-prog-row"><span>Прогресс</span><span>0 / 10</span></div><div class="chal-bar"><div class="chal-fill" style="width:0%;background:var(--acc3)"></div></div><div class="chal-pill" style="background:rgba(27,79,168,.12);color:#7BA7E8;border:1px solid rgba(27,79,168,.25)">🗺️ Бейдж: Картограф</div><button class="chal-btn" onclick="navTo('map-view')">Открыть карту →</button></div>
+     <div class="chal-card" style="--cc:var(--acc2)"><div class="chal-head"><div class="chal-ico">🏔️</div><div><div class="chal-title">Покоритель гор</div><div class="chal-desc">Посети Алтай, Дагестан и Шерегеш</div></div></div><div class="chal-prog-row"><span>Прогресс</span><span>0 / 3</span></div><div class="chal-bar"><div class="chal-fill" style="width:0%;background:var(--acc2)"></div></div><div class="chal-pill" style="background:rgba(196,30,58,.1);color:#FF6060;border:1px solid rgba(196,30,58,.22)">🏔️ Бейдж: Горный орёл</div><button class="chal-btn" onclick="navTo('feed-view')">Смотреть видео →</button></div>
+    </div></div>
+    <div class="nav">
+     <div class="ni" onclick="navTo('feed-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-home"/></svg></div><div class="ni-lbl">Лента</div></div>
+     <div class="ni" onclick="navTo('explore-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-map"/></svg></div><div class="ni-lbl">Регионы</div></div>
+     <div class="nav-center" onclick="navTo('guide-view')"><svg viewBox="0 0 24 24" width="18" height="18"><use href="#i-plus"/></svg></div>
+     <div class="ni" onclick="navTo('wish-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-bm"/></svg></div><div class="ni-lbl">Вишлист</div></div>
+     <div class="ni on" onclick="navTo('more-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-menu"/></svg></div><div class="ni-lbl">Ещё</div></div>
+    </div>
+   </div>
+
+   <!-- ══ COMPANION ══ -->
+   <div class="view" id="companion-view">
+    <div class="page-hd"><div class="back-row"><button class="back-ico" onclick="navTo('more-view')"><svg width="18" height="18"><use href="#i-arrow-left"/></svg></button><div class="page-title">Едем вместе</div></div><div class="page-sub">Найди попутчика — вместе дешевле!</div></div>
+    <div class="scroll-body">
+     <button class="new-comp-btn" onclick="showToast('Анкета создана! Ищем попутчиков 🤝')">+ Создать анкету попутчика</button>
+     <div class="chips" style="padding:4px 16px 12px"><div class="chip on">Все</div><div class="chip">Горы</div><div class="chip">Север</div><div class="chip">Море</div></div>
+     <div class="comp-cards">
+      <div class="comp-card"><div class="cc-top"><div class="cc-av">👩</div><div><div class="cc-name">Аня, 22</div><div class="cc-age">Москва · Студентка</div><div class="cc-dest">📍 Алтай, август 2025</div></div></div><div class="cc-desc">Ищу 1–2 попутчиков на 7 дней. Трекинг, Мультинские озёра, Белуха. Бюджет средний, готова к палаткам.</div><div class="cc-tags"><div class="cc-tag">🏕️ Трекинг</div><div class="cc-tag">🏔️ Горы</div><div class="cc-tag">💰 Средний</div></div><div class="cc-btns"><button class="cc-btn cc-tg" onclick="showToast('Открываю Telegram...')">Написать в Telegram</button><button class="cc-btn cc-pass" onclick="showToast('Следующий!')">Пропустить</button></div></div>
+      <div class="comp-card"><div class="cc-top"><div class="cc-av">👦</div><div><div class="cc-name">Дима, 25</div><div class="cc-age">Казань · Фотограф</div><div class="cc-dest">📍 Дагестан, июль 2025</div></div></div><div class="cc-desc">Еду в Дагестан на 5 дней. Хочу снять Сулакский каньон. Ищу попутчика для дележки авто.</div><div class="cc-tags"><div class="cc-tag">📸 Фото</div><div class="cc-tag">🏔️ Каньоны</div><div class="cc-tag">🚗 Авто</div></div><div class="cc-btns"><button class="cc-btn cc-tg" onclick="showToast('Открываю Telegram...')">Написать в Telegram</button><button class="cc-btn cc-pass" onclick="showToast('Следующий!')">Пропустить</button></div></div>
+     </div>
+    </div>
+    <div class="nav">
+     <div class="ni" onclick="navTo('feed-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-home"/></svg></div><div class="ni-lbl">Лента</div></div>
+     <div class="ni" onclick="navTo('explore-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-map"/></svg></div><div class="ni-lbl">Регионы</div></div>
+     <div class="nav-center" onclick="navTo('guide-view')"><svg viewBox="0 0 24 24" width="18" height="18"><use href="#i-plus"/></svg></div>
+     <div class="ni on" onclick="navTo('wish-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-bm"/></svg></div><div class="ni-lbl">Вишлист</div></div>
+     <div class="ni" onclick="navTo('more-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-menu"/></svg></div><div class="ni-lbl">Ещё</div></div>
+    </div>
+   </div>
+
+   <!-- ══ BENEFITS ══ -->
+   <div class="view" id="benefits-view">
+    <div class="page-hd"><div class="back-row"><button class="back-ico" onclick="navTo('more-view')"><svg width="18" height="18"><use href="#i-arrow-left"/></svg></button><div class="page-title">Льготы & Скидки</div></div><div class="page-sub">Официальные программы для молодёжи до 35 лет 🇷🇺</div></div>
+    <div class="scroll-body"><div class="ben-cards">
+     <div class="ben-card" style="--bc:#B81217"><div class="ben-row"><div class="ben-ico">🚆</div><div><div class="ben-badge">до −50%</div><div class="ben-name">РЖД: Молодёжный тариф</div><div class="ben-desc">Скидка до 30% для пассажиров до 26 лет. В акциях — до 50%.</div><a href="https://www.rzd.ru" target="_blank" class="ben-link">Официальный сайт →</a></div></div></div>
+     <div class="ben-card" style="--bc:#C94A00"><div class="ben-row"><div class="ben-ico">✈️</div><div><div class="ben-badge">Субсидии</div><div class="ben-name">Субсидированные авиабилеты</div><div class="ben-desc">Фиксированные тарифы до 23 лет на Дальний Восток, Калининград, Крым.</div><a href="https://www.aviasales.ru" target="_blank" class="ben-link">Авиасейлс →</a></div></div></div>
+     <div class="ben-card" style="--bc:var(--acc)"><div class="ben-row"><div class="ben-ico">🎭</div><div><div class="ben-badge" style="color:var(--acc);border-color:rgba(232,184,75,.28);background:rgba(232,184,75,.1)">5 000₽/год</div><div class="ben-name">Пушкинская карта</div><div class="ben-desc">Музеи, театры, выставки для 14–22 лет. Через Госуслуги.</div><a href="https://www.culture.ru/pushkinskaya-karta" target="_blank" class="ben-link">Оформить →</a></div></div></div>
+     <div class="ben-card" style="--bc:#30D158"><div class="ben-row"><div class="ben-ico">💳</div><div><div class="ben-badge" style="color:#30D158;border-color:rgba(48,209,88,.28);background:rgba(48,209,88,.1)">до 20%</div><div class="ben-name">Карта «Мир» + Туризм</div><div class="ben-desc">Кешбэк при оплате в отелях-партнёрах по всей России.</div><a href="https://mironline.ru" target="_blank" class="ben-link">Подробнее →</a></div></div></div>
+     <div class="ben-card" style="--bc:var(--acc3)"><div class="ben-row"><div class="ben-ico">🎓</div><div><div class="ben-badge" style="color:#7BA7E8;border-color:rgba(27,79,168,.28);background:rgba(27,79,168,.1)">до −50%</div><div class="ben-name">Студенческий ISIC</div><div class="ben-desc">Скидки в музеях, заповедниках, транспорте. 130+ стран.</div><a href="https://isic.ru" target="_blank" class="ben-link">Получить →</a></div></div></div>
+    </div></div>
+    <div class="nav">
+     <div class="ni" onclick="navTo('feed-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-home"/></svg></div><div class="ni-lbl">Лента</div></div>
+     <div class="ni" onclick="navTo('explore-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-map"/></svg></div><div class="ni-lbl">Регионы</div></div>
+     <div class="nav-center" onclick="navTo('guide-view')"><svg viewBox="0 0 24 24" width="18" height="18"><use href="#i-plus"/></svg></div>
+     <div class="ni" onclick="navTo('wish-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-bm"/></svg></div><div class="ni-lbl">Вишлист</div></div>
+     <div class="ni on" onclick="navTo('more-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-menu"/></svg></div><div class="ni-lbl">Ещё</div></div>
+    </div>
+   </div>
+
+   <!-- ══ DIARY ══ -->
+   <div class="view" id="diary-view">
+    <div class="page-hd"><div class="back-row"><button class="back-ico" onclick="navTo('more-view')"><svg width="18" height="18"><use href="#i-arrow-left"/></svg></button><div class="page-title">Дневник поездки</div></div><div class="page-sub">Делись впечатлениями — вдохновляй других</div></div>
+    <div class="scroll-body">
+     <div class="diary-new" onclick="showToast('Создаю новую запись...')"><div class="dn-ico"><svg width="20" height="20"><use href="#i-edit" stroke="var(--acc)" stroke-width="1.8"/></svg></div><div><div class="dn-title">Написать о поездке</div><div class="dn-sub">Добавь фото, впечатления и оценку маршрута</div></div><div class="dn-arr">›</div></div>
+     <div class="diary-cards">
+      <div class="dc"><div class="dc-cover" style="background:linear-gradient(135deg,#001a2a,#003d8b)">🌌<div class="dc-cv"></div><div class="dc-city">Мурманск</div></div><div class="dc-body"><div class="dc-meta">👤 Аня П. · 12 ноября 2024</div><div class="dc-txt">Сияние я увидела на третью ночь — зелёные волны буквально танцевали. Гид Артём знал идеальное место вдали от города. Обязательно вернусь летом!</div><div class="dc-photos"><div class="dc-ph">🌌</div><div class="dc-ph">🦌</div><div class="dc-ph">❄️</div><div class="dc-ph dc-more">+5</div></div><div class="dc-likes">❤️ 847 · 💬 34 комментария</div><div class="dc-btns"><button class="dc-btn dcb-pub" onclick="showToast('Пост опубликован!')">📤 В ленту</button><button class="dc-btn dcb-vk" onclick="showToast('Поделился!')">В ВКонтакте</button></div></div></div>
+      <div class="dc"><div class="dc-cover" style="background:linear-gradient(135deg,#004a20,#008b3d)">🌿<div class="dc-cv"></div><div class="dc-city">Алтай · Мультинские озёра</div></div><div class="dc-body"><div class="dc-meta">👤 Дима К. · 3 сентября 2024</div><div class="dc-txt">3 дня пешком — и попадаешь в рай. Вода такая синяя что кажется нереальной. Спали в палатке. Только горы и звёзды.</div><div class="dc-photos"><div class="dc-ph">💎</div><div class="dc-ph">🏕️</div><div class="dc-ph">🏔️</div></div><div class="dc-likes">❤️ 1.2K · 💬 67 комментариев</div><div class="dc-btns"><button class="dc-btn dcb-pub" onclick="showToast('Пост опубликован!')">📤 В ленту</button><button class="dc-btn dcb-vk" onclick="showToast('Поделился!')">В ВКонтакте</button></div></div></div>
+     </div>
+    </div>
+    <div class="nav">
+     <div class="ni" onclick="navTo('feed-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-home"/></svg></div><div class="ni-lbl">Лента</div></div>
+     <div class="ni" onclick="navTo('explore-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-map"/></svg></div><div class="ni-lbl">Регионы</div></div>
+     <div class="nav-center" onclick="navTo('guide-view')"><svg viewBox="0 0 24 24" width="18" height="18"><use href="#i-plus"/></svg></div>
+     <div class="ni" onclick="navTo('wish-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-bm"/></svg></div><div class="ni-lbl">Вишлист</div></div>
+     <div class="ni on" onclick="navTo('more-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-menu"/></svg></div><div class="ni-lbl">Ещё</div></div>
+    </div>
+   </div>
+
+   <!-- ══ GUIDE ══ -->
+   <div class="view" id="guide-view">
+    <div class="scroll-body" id="guideBody"></div>
+    <div class="nav">
+     <div class="ni" onclick="navTo('feed-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-home"/></svg></div><div class="ni-lbl">Лента</div></div>
+     <div class="ni" onclick="navTo('explore-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-map"/></svg></div><div class="ni-lbl">Регионы</div></div>
+     <div class="nav-center"><svg viewBox="0 0 24 24" width="18" height="18"><use href="#i-plus"/></svg></div>
+     <div class="ni" onclick="navTo('wish-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-bm"/></svg></div><div class="ni-lbl">Вишлист</div></div>
+     <div class="ni on" onclick="navTo('more-view')"><div class="ni-ico"><svg viewBox="0 0 24 24"><use href="#i-menu"/></svg></div><div class="ni-lbl">Ещё</div></div>
+    </div>
+   </div>
+
+  </div>
+ </div>
+</div>
+<script>
+const VIDS={
+  "sheregesh_1":"videos/sheregesh_1.mp4",
+  "sheregesh":"videos/sheregesh_2.mp4",
+  "dagestan":"videos/dagestan_1.mp4",
+  "dagestan_1":"videos/dagestan_2.mp4",
+  "murmansk":"videos/murmansk_1.mp4",
+  "murmansk_1":"videos/murmansk_2.mp4",
+  "altae1":"videos/altai_1.mp4",
+  "altae_2":"videos/altai_2.mp4"
+};
+
+const AUTHORS=[
+ {id:0,emo:'🏔️',name:'Туризм Шерегеш',type:'Официальный',region:'Кемеровская область',bio:'Официальный туристический аккаунт горнолыжного курорта Шерегеш. Снимаем лучшие склоны, закаты и атмосферу самого тёплого зимнего места России.',earn:'84 000 ₽',earnSub:'Подтверждено туров: 12',stats:[{v:'24',l:'Видео'},{v:'48K',l:'Подписчиков'},{v:'2.1M',l:'Просмотров'}],vids:['⛷️','🌲','🛖','🌅','❄️','🏔️'],revs:[{av:'👦',n:'Никита М.',s:'★★★★★',t:'Шерегеш — лучшее место где я был! Атмосфера и цены просто огонь.'},{av:'👩',n:'Лиза К.',s:'★★★★☆',t:'Очень красивые видео, поехала именно благодаря этому аккаунту.'}],gFrom:'#1a004a',gTo:'#3d0080'},
+ {id:1,emo:'🧊',name:'Arctic Guide',type:'Сертиф. гид',region:'Мурманская область',bio:'Провожу туры по Кольскому и Арктике с 2018 года. Северное сияние, рыбалка на сёмгу, саамская культура.',earn:'62 000 ₽',earnSub:'Подтверждено туров: 9',stats:[{v:'31',l:'Видео'},{v:'29K',l:'Подписчиков'},{v:'980K',l:'Просмотров'}],vids:['🌌','🦌','⚓','🎣','❄️','🌅'],revs:[{av:'👦',n:'Дима Р.',s:'★★★★★',t:'Северное сияние с этим гидом — незабываемо.'},{av:'👩',n:'Маша Т.',s:'★★★★★',t:'Лучший тур в моей жизни. Профессионал!'}],gFrom:'#001a3a',gTo:'#003d8b'},
+ {id:2,emo:'🌄',name:'Visit Dagestan',type:'Турпортал',region:'Республика Дагестан',bio:'Официальный туристический портал Республики Дагестан. Горы, каньоны, аулы, кухня.',earn:'120 000 ₽',earnSub:'Подтверждено туров: 31',stats:[{v:'56',l:'Видео'},{v:'124K',l:'Подписчиков'},{v:'8.7M',l:'Просмотров'}],vids:['🏔️','🕌','🌊','🏘️','🍖','🌅'],revs:[{av:'👩',n:'Катя В.',s:'★★★★★',t:'Дагестан изменил моё представление о путешествиях!'},{av:'👦',n:'Артём С.',s:'★★★★★',t:'Такое гостеприимство — хочу вернуться.'}],gFrom:'#4a1800',gTo:'#8b2800'},
+ {id:3,emo:'🦅',name:'Алтай Гид Pro',type:'Сертиф. гид',region:'Республика Алтай',bio:'Сертифицированный горный гид Алтая. От однодневных прогулок до экспедиций к Белухе.',earn:'95 000 ₽',earnSub:'Подтверждено туров: 18',stats:[{v:'18',l:'Видео'},{v:'67K',l:'Подписчиков'},{v:'3.2M',l:'Просмотров'}],vids:['🏔️','🌊','🛣️','🏕️','🦅','🌿'],revs:[{av:'👩',n:'Соня П.',s:'★★★★★',t:'Алтай — магия. С этим гидом ещё больше!'},{av:'👦',n:'Игорь Н.',s:'★★★★★',t:'5 дней в горах с профессионалом. Незабываемо.'}],gFrom:'#004a20',gTo:'#008b3d'},
+];
+
+const REELS=[
+ {key:'sheregesh_1',emo:'⛷️',region:'Кемеровская обл.',city:'Шерегеш',desc:'Самый стильный горнолыжный курорт России — снег, кедры и атмосфера которую не найдёшь в Альпах',tags:['#горы','#лыжи','#зима','#шерегеш'],aIdx:0,likes:'47.2K',why:'Молодёжь едет за атмосферой и ценами в 3 раза ниже Сочи. Снег выпадает раньше всей России.',sights:[{i:'🎿',n:'Гора Зелёная',d:'30+ км трасс'},{i:'🌲',n:'Кедровый лес',d:'Вековые кедры'},{i:'🛖',n:'Деревня',d:'Глинтвейн и баня'}],facts:[{v:'550м',l:'Перепад высот'},{v:'−40°C',l:'Рекорд'},{v:'2ч',l:'Из Новосиба'},{v:'1 200₽',l:'Подъёмник'}],rzd:'https://rzd.ru',avia:'https://aviasales.ru',hotel:'https://travel.yandex.ru'},
+ {key:'sheregesh_1',emo:'🌙',region:'Кемеровская обл.',city:'Шерегеш — ночь',desc:'После спусков — вечеринки у деревянных шале, костры и закаты которые хочется снимать бесконечно',tags:['#шерегеш','#afterski','#зима'],aIdx:0,likes:'31K',why:'Единственный курорт где après-ski не уступает альпийскому. Огни после заката создают магию.',sights:[{i:'🌅',n:'Закаты',d:'Вид на 100 км'},{i:'🎵',n:'Апрески',d:'DJ на склоне'},{i:'🛁',n:'Баня',d:'Прыжок в сугроб'}],facts:[{v:'300+',l:'Дней снега'},{v:'−5°C',l:'Средняя'},{v:'🎿',l:'Для всех'},{v:'5★',l:'Отели'}],rzd:'https://rzd.ru',avia:'https://aviasales.ru',hotel:'https://travel.yandex.ru'},
+ {key:'dagestan',emo:'🏔️',region:'Республика Дагестан',city:'Дагестан',desc:'Горы, каньоны, аулы и самое гостеприимное место в России — Дагестан влюбляет с первого взгляда',tags:['#дагестан','#горы','#аулы'],aIdx:2,likes:'89.4K',why:'30 народов, 30 кухонь. Сулакский каньон глубже Гранд-Каньона. Везде — безграничное гостеприимство.',sights:[{i:'🌊',n:'Сулакский каньон',d:'Глубина 1920 м'},{i:'🏘️',n:'Аул Гуниб',d:'1500 м высоты'},{i:'🏖️',n:'Каспий',d:'Пляжи и фламинго'}],facts:[{v:'50+',l:'Народов'},{v:'1920м',l:'Каньон'},{v:'2ч',l:'Из Москвы'},{v:'3 000₽',l:'Тур/день'}],rzd:'https://rzd.ru',avia:'https://aviasales.ru',hotel:'https://travel.yandex.ru'},
+ {key:'dagestan_1',emo:'🕌',region:'Республика Дагестан',city:'Дербент',desc:'Самый древний город России — 5000 лет истории, персидская крепость Нарын-Кала и закат над Каспием',tags:['#дербент','#история','#юнеско'],aIdx:2,likes:'54.1K',why:'Дербенту 5000 лет — это старше Рима. Персидская крепость Нарын-Кала — объект ЮНЕСКО.',sights:[{i:'🏯',n:'Нарын-Кала',d:'ЮНЕСКО VI века'},{i:'🌅',n:'Закат',d:'С крепостных стен'},{i:'🍇',n:'Виноделие',d:'Старейшие виноградники'}],facts:[{v:'5000',l:'Лет городу'},{v:'26°C',l:'Море летом'},{v:'3ч',l:'Из Махачкалы'},{v:'ЮНЕСКО',l:'Статус'}],rzd:'https://rzd.ru',avia:'https://aviasales.ru',hotel:'https://travel.yandex.ru'},
+ {key:'murmansk',emo:'🌌',region:'Мурманская обл.',city:'Мурманск',desc:'Северное сияние, атомный ледокол и самый большой город за Полярным кругом — Мурманск ни на что не похож',tags:['#мурманск','#сияние','#арктика'],aIdx:1,likes:'61.8K',why:'В Мурманске полярная ночь 40 дней. Именно зимой небо взрывается северным сиянием.',sights:[{i:'🌌',n:'Северное сияние',d:'Дек–фев'},{i:'⚓',n:'Ледокол «Ленин»',d:'Музей в порту'},{i:'🦌',n:'Саамская деревня',d:'Оленьи упряжки'}],facts:[{v:'40дн',l:'Полярная ночь'},{v:'−30°C',l:'Зимой'},{v:'2ч',l:'Из Москвы'},{v:'69°N',l:'Широта'}],rzd:'https://rzd.ru',avia:'https://aviasales.ru',hotel:'https://travel.yandex.ru'},
+ {key:'murmansk_1',emo:'🌊',region:'Мурманская обл.',city:'Полярный день',desc:'Июнь в Мурманске: солнце не заходит сутками, белые ночи и дикая природа Кольского',tags:['#мурманск','#беленочи','#кольский'],aIdx:1,likes:'38.2K',why:'Летом читать книгу в полночь под солнцем. Кольский — сопки, тундра, сёмга.',sights:[{i:'🎣',n:'Рыбалка на сёмгу',d:'Реки Кольского'},{i:'🌅',n:'Полночное солнце',d:'Май–июль'},{i:'🌊',n:'Баренцево море',d:'Суровое и красивое'}],facts:[{v:'60дн',l:'Полярный день'},{v:'+25°C',l:'Лето'},{v:'🐟',l:'Рыбалка'},{v:'Дикая',l:'Природа'}],rzd:'https://rzd.ru',avia:'https://aviasales.ru',hotel:'https://travel.yandex.ru'},
+ {key:'altae1',emo:'🌿',region:'Республика Алтай',city:'Алтай',desc:'Бирюзовые реки, снежные пики и духовная сила гор — Алтай называют пупом Земли, и это не просто слова',tags:['#алтай','#горы','#катунь'],aIdx:3,likes:'103K',why:'Катунь настолько бирюзовая что кажется нереальной. Чуйский тракт — одна из красивейших дорог мира.',sights:[{i:'🏔️',n:'Белуха',d:'Высшая точка Сибири'},{i:'🌊',n:'Катунь',d:'Бирюзовая река'},{i:'🛣️',n:'Чуйский тракт',d:'Топ-10 дорог мира'}],facts:[{v:'4509м',l:'Белуха'},{v:'5дн',l:'Мин. тур'},{v:'4ч',l:'Из Новосиба'},{v:'₽₽',l:'Доступно'}],rzd:'https://rzd.ru',avia:'https://aviasales.ru',hotel:'https://travel.yandex.ru'},
+ {key:'altae_2',emo:'🏕️',region:'Республика Алтай',city:'Мультинские озёра',desc:'Три бирюзовых озера окружённых ледниками — туристы называют их «алтайской Швейцарией»',tags:['#алтай','#озёра','#поход'],aIdx:3,likes:'77.3K',why:'3 дня пешего пути — и ледниковые озёра такой синевы что кажется нереальной.',sights:[{i:'💎',n:'Нижнее Мультинское',d:'Самое красивое'},{i:'🏔️',n:'Ледники',d:'В 2 км от озёр'},{i:'🏕️',n:'Кемпинг',d:'Ночёвка под звёздами'}],facts:[{v:'3дня',l:'Поход'},{v:'1700м',l:'Высота'},{v:'🧊',l:'Ледяная вода'},{v:'∞',l:'Красота'}],rzd:'https://rzd.ru',avia:'https://aviasales.ru',hotel:'https://travel.yandex.ru'},
+];
+
+const MAP_REGIONS=[
+ {e:'⛷️',n:'Кемеровская область',i:'Шерегеш — горнолыжный рай'},
+ {e:'🏔️',n:'Республика Дагестан',i:'Горы, каньоны, аулы'},
+ {e:'🌌',n:'Мурманская область',i:'Северное сияние, Арктика'},
+ {e:'🌿',n:'Республика Алтай',i:'Горы, Катунь, Белуха'},
+ {e:'🌲',n:'Республика Карелия',i:'Озёра, острова, водопады'},
+ {e:'🕌',n:'Республика Татарстан',i:'Казань, Болгар, Свияжск'},
+ {e:'🧊',n:'Иркутская область',i:'Байкал, Листвянка'},
+ {e:'🌊',n:'Краснодарский край',i:'Сочи, горы, море'},
+ {e:'🏛️',n:'Санкт-Петербург',i:'Эрмитаж, белые ночи'},
+ {e:'🦅',n:'Республика Бурятия',i:'Байкал, буддизм'},
+ {e:'🌋',n:'Камчатский край',i:'Вулканы, гейзеры'},
+ {e:'🏕️',n:'Республика Башкортостан',i:'Урал, пещеры, реки'},
+];
+
+const AI_MAP={
+ '🏔️ Горы':{city:'⛷️ Шерегеш',why:'Горы, апрески и цены в 3 раза ниже Сочи. Рейс до Новокузнецка от 3 800 ₽.',rzd:'https://rzd.ru',avia:'https://aviasales.ru',reel:0},
+ '❄️ Север':{city:'🌌 Мурманск',why:'Северное сияние, ледокол и арктическая природа. Рейс от 4 500 ₽.',rzd:'https://rzd.ru',avia:'https://aviasales.ru',reel:4},
+ '🌿 Природа':{city:'🌿 Алтай',why:'Бирюзовые реки и Чуйский тракт — одна из красивейших дорог мира. Рейс от 5 200 ₽.',rzd:'https://rzd.ru',avia:'https://aviasales.ru',reel:6},
+ '🏛️ История':{city:'🕌 Дербент',why:'5000 лет цивилизации, крепость ЮНЕСКО и закат над Каспием. Рейс от 3 200 ₽.',rzd:'https://rzd.ru',avia:'https://aviasales.ru',reel:3},
+ '🍽️ Гастрономия':{city:'🏔️ Дагестан',why:'30 народов и 30 кухонь. В каждом ауле своё блюдо. Рейс от 2 900 ₽.',rzd:'https://rzd.ru',avia:'https://aviasales.ru',reel:2},
+ '🎭 Культура':{city:'🕌 Дербент',why:'Древнейший город России с персидской крепостью ЮНЕСКО.',rzd:'https://rzd.ru',avia:'https://aviasales.ru',reel:3},
+ '🎿 Активный':{city:'⛷️ Шерегеш',why:'Горные склоны, кедровый лес и апрески — лучший активный отдых зимой.',rzd:'https://rzd.ru',avia:'https://aviasales.ru',reel:0},
+ '📸 Для контента':{city:'🌿 Алтай',why:'Бирюзовая Катунь, горные перевалы — мечта любого фотографа.',rzd:'https://rzd.ru',avia:'https://aviasales.ru',reel:6},
+};
+
+// ── STATE ──────────────────────────────────────────────────────────────────────
+let curReel=0, isMuted=true;
+let wishlist=[], visited=new Set();
+let isLoggedIn=false, loggedName='', loggedType='', selTypeKey=null;
+let shareTargetIdx=null, startY=0, isDragging=false, toastTimer=null;
+const reportCounts={};
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+window.addEventListener('load',()=>{
+  buildReels(); initSwipe(); buildMap(); renderWish(); buildGuideView();
+  setTimeout(()=>showPush('🏔️','Первый снег в Шерегеше!','Открытие сезона через 2 недели 🎿'),8000);
+});
+
+// ── REELS ─────────────────────────────────────────────────────────────────────
+function buildReels(){
+  const track=document.getElementById('reelTrack');
+  track.innerHTML='';
+  REELS.forEach((r,i)=>{
+    const a=AUTHORS[r.aIdx];
+    const div=document.createElement('div');
+    div.className='reel'; div.id='rl'+i;
+    const src=VIDS[r.key]||'';
+    div.innerHTML=`
+      ${src?`<video id="v${i}" src="${src}" loop playsinline muted webkit-playsinline preload="metadata"></video>`:''}
+      <div class="reel-grad"></div>
+      <div class="reel-side">
+        <div id="av${i}" class="sa-av" onclick="openAuthor(${r.aIdx})">
+          ${a.emo}
+          <div class="sa-av-plus"><svg width="8" height="8"><use href="#i-plus" stroke="#fff" stroke-width="2.5"/></svg></div>
+        </div>
+        <div class="sa" id="lb${i}" onclick="toggleLike(${i})">
+          <div class="sa-ico"><svg width="20" height="20"><use href="#i-heart" stroke="rgba(240,238,232,.9)" stroke-width="1.7"/></svg></div>
+          <div class="sa-lbl">${r.likes}</div>
+        </div>
+        <div class="sa" id="wb${i}" onclick="toggleWish(${i})">
+          <div class="sa-ico"><svg width="20" height="20"><use href="#i-tag" stroke="rgba(240,238,232,.9)" stroke-width="1.7"/></svg></div>
+          <div class="sa-lbl">Сохранить</div>
+        </div>
+        <div class="sa" onclick="openShare(${i})">
+          <div class="sa-ico"><svg width="20" height="20"><use href="#i-share" stroke="rgba(240,238,232,.9)" stroke-width="1.7"/></svg></div>
+          <div class="sa-lbl">Репост</div>
+        </div>
+        <div class="sa" onclick="navTo('companion-view')">
+          <div class="sa-ico"><svg width="20" height="20"><use href="#i-users" stroke="rgba(240,238,232,.9)" stroke-width="1.7"/></svg></div>
+          <div class="sa-lbl">Попутчик</div>
+        </div>
+        <div class="sa" id="rep${i}" onclick="reportVideo(${i})">
+          <div class="sa-ico"><svg width="20" height="20"><use href="#i-alert" stroke="rgba(240,238,232,.9)" stroke-width="1.7"/></svg></div>
+          <div class="sa-lbl">Жалоба</div>
+        </div>
+      </div>
+      <div class="reel-info">
+        <div class="ri-author" onclick="openAuthor(${r.aIdx})">
+          <div class="ri-av-mini">${a.emo}</div>
+          <span class="ri-name">${a.name}</span>
+          <span class="ri-badge">${a.type}</span>
+        </div>
+        <div class="ri-city">${r.city}</div>
+        <div class="ri-region">📍 ${r.region}</div>
+        <div class="ri-desc">${r.desc}</div>
+        <div class="ri-tags">${r.tags.map(t=>`<span class="ri-tag">${t}</span>`).join('')}</div>
+        <div class="ri-cta">
+          <a href="${r.rzd}" target="_blank" class="cta cta-rzd">
+            <svg width="13" height="13"><use href="#i-train" stroke="#fff" stroke-width="1.8"/></svg>РЖД
+          </a>
+          <a href="${r.avia}" target="_blank" class="cta cta-avia">
+            <svg width="13" height="13"><use href="#i-plane" stroke="#fff" stroke-width="1.8"/></svg>Авиасейлс
+          </a>
+          <div class="cta cta-city" onclick="openCityPanel(${i})">
+            <svg width="13" height="13"><use href="#i-info" stroke="currentColor" stroke-width="1.8"/></svg>О городе
+          </div>
+        </div>
+      </div>`;
+    track.appendChild(div);
+  });
+  playVid();
+}
+
+// ── VIDEO ──────────────────────────────────────────────────────────────────────
+function playVid(){
+  REELS.forEach((_,i)=>{
+    const v=document.getElementById('v'+i); if(!v) return;
+    if(i===curReel){v.muted=isMuted; v.play().catch(()=>{})}
+    else{v.pause(); v.currentTime=0}
+  });
+  syncSound();
+}
+
+// ── SOUND — CORRECT LOGIC ─────────────────────────────────────────────────────
+// isMuted=true  → silent now  → icon shows muted speaker  → dot is RED
+// isMuted=false → sound on    → icon shows speaker+waves  → dot is GREEN
+function syncSound(){
+  const use=document.querySelector('#soundIcon use');
+  const btn=document.getElementById('soundBtn');
+  if(use) use.setAttribute('href', isMuted ? '#i-sound-off' : '#i-sound-on');
+  if(btn){
+    if(isMuted){btn.classList.remove('sound-on')}
+    else{btn.classList.add('sound-on')}
+  }
+}
+function toggleSound(){
+  isMuted=!isMuted;
+  const v=document.getElementById('v'+curReel);
+  if(v) v.muted=isMuted;
+  syncSound();
+  showToast(isMuted ? '🔇 Звук выключен' : '🔊 Звук включён');
+}
+
+// ── SWIPE ─────────────────────────────────────────────────────────────────────
+function initSwipe(){
+  const w=document.getElementById('reelWrap');
+  w.addEventListener('touchstart',e=>{startY=e.touches[0].clientY},{passive:true});
+  w.addEventListener('touchend',e=>{const d=startY-e.changedTouches[0].clientY;if(Math.abs(d)>50)goReel(d>0?1:-1)},{passive:true});
+  w.addEventListener('mousedown',e=>{startY=e.clientY;isDragging=true});
+  window.addEventListener('mouseup',e=>{if(!isDragging)return;isDragging=false;const d=startY-e.clientY;if(Math.abs(d)>60)goReel(d>0?1:-1)});
+  w.addEventListener('wheel',e=>{e.preventDefault();if(e.deltaY>30)goReel(1);else if(e.deltaY<-30)goReel(-1)},{passive:false});
+}
+function reelH(){return document.getElementById('rl0')?.offsetHeight||window.innerHeight}
+function goReel(dir){
+  const n=curReel+dir;if(n<0||n>=REELS.length)return;
+  curReel=n;
+  document.getElementById('reelTrack').style.transform=`translateY(-${curReel*reelH()}px)`;
+  playVid();
+}
+function jumpReel(i){
+  curReel=i;
+  document.getElementById('reelTrack').style.transform=`translateY(-${curReel*reelH()}px)`;
+  navTo('feed-view');playVid();
+}
+
+// ── LIKE ──────────────────────────────────────────────────────────────────────
+function toggleLike(i){
+  const btn=document.getElementById('lb'+i);if(!btn)return;
+  const use=btn.querySelector('use');
+  if(btn.classList.contains('sa-liked')){
+    btn.classList.remove('sa-liked');
+    use.setAttribute('stroke','rgba(240,238,232,.9)');
+  }else{
+    btn.classList.add('sa-liked');
+    use.setAttribute('stroke','#FF4060');
+    showToast('Нравится ❤️');
+  }
+}
+
+// ── WISHLIST ──────────────────────────────────────────────────────────────────
+function toggleWish(i){
+  const r=REELS[i];const idx=wishlist.findIndex(w=>w.i===i);
+  const btn=document.getElementById('wb'+i);
+  if(idx===-1){
+    wishlist.push({i,city:r.city,region:r.region,emo:r.emo});
+    if(btn)btn.classList.add('sa-wished');
+    showToast('Сохранено в вишлист ✓');
+  }else{
+    wishlist.splice(idx,1);
+    if(btn)btn.classList.remove('sa-wished');
+    showToast('Убрано из вишлиста');
+  }
+  renderWish();
+}
+const WGRADS=['linear-gradient(135deg,#1a004a,#6600cc)','linear-gradient(135deg,#4a1800,#cc4400)','linear-gradient(135deg,#00204a,#0066cc)','linear-gradient(135deg,#004a20,#00cc66)','linear-gradient(135deg,#1a003a,#8b0066)','linear-gradient(135deg,#3a1a00,#cc7700)'];
+function renderWish(){
+  const g=document.getElementById('wishGrid'),e=document.getElementById('wishEmpty');
+  if(!wishlist.length){g.innerHTML='';e.style.display='block';return}
+  e.style.display='none';
+  g.innerHTML=wishlist.map((w,j)=>`
+    <div class="wcard" onclick="jumpReel(${w.i})">
+      <div class="wc-bg" style="background:${WGRADS[j%WGRADS.length]}">${w.emo}</div>
+      <div class="wc-veil"></div>
+      <button class="wc-del" onclick="event.stopPropagation();removeWish(${w.i})">✕</button>
+      <div class="wc-info"><div class="wc-city">${w.city}</div><div class="wc-reg">${w.region}</div></div>
+    </div>`).join('');
+}
+function removeWish(i){
+  const idx=wishlist.findIndex(w=>w.i===i);if(idx!==-1)wishlist.splice(idx,1);
+  const btn=document.getElementById('wb'+i);if(btn)btn.classList.remove('sa-wished');
+  renderWish();showToast('Убрано из вишлиста');
+}
+
+// ── REPORT ────────────────────────────────────────────────────────────────────
+function reportVideo(i){
+  reportCounts[i]=(reportCounts[i]||0)+1;
+  const btn=document.getElementById('rep'+i);
+  if(btn)btn.querySelector('.sa-ico').style.background='rgba(196,30,58,.35)';
+  if(reportCounts[i]>=2){
+    showToast('Видео отправлено на проверку ✓');
+    setTimeout(()=>{
+      const el=document.getElementById('rl'+i);
+      if(el)el.style.display='none';
+      goReel(1);showToast('Видео скрыто. Спасибо!');
+    },1400);
+  }else{
+    showToast('Жалоба зафиксирована ('+reportCounts[i]+'/5)');
+  }
+}
+
+// ── CITY PANEL ────────────────────────────────────────────────────────────────
+function openCityPanel(i){
+  const r=REELS[i],a=AUTHORS[r.aIdx];
+  document.getElementById('cityContent').innerHTML=`
+    <div class="cp-head">
+      <div class="cp-emo">${r.emo}</div>
+      <div>
+        <div class="cp-city">${r.city}</div>
+        <div class="cp-region">${r.region}</div>
+        <div class="cp-ver">✓ Проверено командой</div>
+      </div>
+    </div>
+    <span class="sec-label">Почему стоит ехать</span>
+    <div class="why-box"><p>${r.why}</p></div>
+    <span class="sec-label">Ключевые факты</span>
+    <div class="facts-grid">${r.facts.map(f=>`<div class="fact-card"><div class="fact-v">${f.v}</div><div class="fact-l">${f.l}</div></div>`).join('')}</div>
+    <span class="sec-label">Что посмотреть</span>
+    ${r.sights.map(s=>`<div class="sight"><div class="sight-e">${s.i}</div><div><div class="sight-n">${s.n}</div><div class="sight-d">${s.d}</div></div></div>`).join('')}
+    <span class="sec-label">Автор маршрута</span>
+    <div class="author-row-mini" onclick="closeAllPanels();openAuthor(${r.aIdx})">
+      <div class="arm-av">${a.emo}</div>
+      <div><div class="arm-name">${a.name}</div><div class="arm-type">${a.type} · ${a.region}</div></div>
+      <div class="arm-arrow">›</div>
+    </div>
+    <span class="sec-label">Забронировать</span>
+    <a href="${r.rzd}" target="_blank" class="book-btn book-rzd"><div><div class="book-l">🚆 Купить билет РЖД</div><div class="book-s">rzd.ru — официальный сайт</div></div><div class="book-arr">→</div></a>
+    <a href="${r.avia}" target="_blank" class="book-btn book-avia"><div><div class="book-l">✈️ Авиасейлс</div><div class="book-s">Лучшие цены на авиабилеты</div></div><div class="book-arr">→</div></a>
+    <a href="${r.hotel}" target="_blank" class="book-btn book-hotel"><div><div class="book-l">🏨 Яндекс Путешествия</div><div class="book-s">Отели и жильё</div></div><div class="book-arr">→</div></a>
+  `;
+  showPanel('cityPanel');
+}
+
+// ── PANELS ────────────────────────────────────────────────────────────────────
+function showPanel(id){
+  document.getElementById('panelVeil').classList.add('open');
+  document.getElementById(id).classList.add('open');
+}
+function closeAllPanels(){
+  document.querySelectorAll('.bottom-panel').forEach(p=>p.classList.remove('open'));
+  document.getElementById('panelVeil').classList.remove('open');
+}
+
+// ── SHARE ─────────────────────────────────────────────────────────────────────
+function openShare(i){shareTargetIdx=i;showPanel('sharePanel')}
+function shareVia(type){
+  closeAllPanels();
+  const m={vk:'Открываю ВКонтакте...',tg:'Открываю Telegram...',copy:'Ссылка скопирована! 🔗',story:'Готовлю историю...'};
+  showToast(m[type]||'Поделились!');
+  if(type==='tg'&&shareTargetIdx!==null)window.open('https://t.me/share/url?url=россиявкадре.рф&text='+encodeURIComponent(REELS[shareTargetIdx].city+' 🔥'),'_blank');
+}
+
+// ── AUTHOR ────────────────────────────────────────────────────────────────────
+function openAuthor(idx){
+  const a=AUTHORS[idx];
+  const bg=document.getElementById('apCoverBg');
+  bg.style.cssText=`position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:90px;opacity:.32;background:linear-gradient(135deg,${a.gFrom},${a.gTo})`;
+  bg.textContent=a.emo;
+  document.getElementById('apAv').textContent=a.emo;
+  document.getElementById('apName').textContent=a.name;
+  document.getElementById('apRegion').innerHTML='📍 '+a.region;
+  document.getElementById('apBio').textContent=a.bio;
+  document.getElementById('apEarnVal').textContent=a.earn;
+  document.getElementById('apEarnSub').textContent=a.earnSub;
+  document.getElementById('apStats').innerHTML=a.stats.map(s=>`<div class="ap-stat"><div class="ap-sv">${s.v}</div><div class="ap-sl">${s.l}</div></div>`).join('');
+  document.getElementById('apVGrid').innerHTML=a.vids.map(v=>`<div class="av-th" onclick="showToast('Открываю видео...')"><span>${v}</span><div class="av-th-ov"><div class="av-th-v">▶ ${Math.floor(Math.random()*900+100)}K</div></div></div>`).join('');
+  document.getElementById('apRevs').innerHTML=a.revs.map(r=>`<div class="rev"><div class="rev-top"><div class="rev-av">${r.av}</div><div><div class="rev-name">${r.n}</div><div class="rev-stars">${r.s}</div></div></div><div class="rev-text">${r.t}</div></div>`).join('');
+  document.getElementById('authorPage').classList.add('open');
+  REELS.forEach((_,i)=>{const v=document.getElementById('v'+i);if(v)v.pause()});
+}
+function closeAuthor(){
+  document.getElementById('authorPage').classList.remove('open');
+  playVid();
+}
+
+// ── MAP ───────────────────────────────────────────────────────────────────────
+function buildMap(){
+  document.getElementById('regionList').innerHTML=MAP_REGIONS.map((r,i)=>`
+    <div class="rl-item" id="mr${i}" onclick="toggleRegion(${i})">
+      <div class="rl-emo">${r.e}</div>
+      <div><div class="rl-name">${r.n}</div><div class="rl-info">${r.i}</div></div>
+      <div class="rl-check" id="mc${i}"><svg width="12" height="12"><use href="#i-check" stroke="var(--t3)" stroke-width="2.5"/></svg></div>
+    </div>`).join('');
+}
+function toggleRegion(i){
+  if(visited.has(i)){
+    visited.delete(i);document.getElementById('mr'+i).classList.remove('visited');showToast('Отметка убрана');
+  }else{
+    visited.add(i);document.getElementById('mr'+i).classList.add('visited');showToast('Регион отмечен ✓');
+  }
+  const n=visited.size;
+  document.getElementById('mapVal').textContent=n+' / 85';
+  document.getElementById('mapFill').style.width=(n/85*100)+'%';
+}
+
+// ── AI ────────────────────────────────────────────────────────────────────────
+function pickMood(el){document.querySelectorAll('.mood-chip').forEach(c=>c.classList.remove('on'));el.classList.add('on')}
+function pickDur(el){el.closest('.mood-wrap').querySelectorAll('.mood-chip').forEach(c=>c.classList.remove('on'));el.classList.add('on')}
+function updateBudget(v){
+  const pct=((v-3000)/(50000-3000)*100);
+  document.getElementById('budgetSlider').style.setProperty('--pct',pct+'%');
+  document.getElementById('budgetVal').textContent=parseInt(v).toLocaleString('ru-RU')+' ₽';
+}
+function runAI(){
+  const mood=document.querySelector('.mood-chip.on');
+  const key=mood?mood.textContent.trim():'🌿 Природа';
+  const res=AI_MAP[key]||AI_MAP['🌿 Природа'];
+  document.getElementById('airCity').textContent=res.city;
+  document.getElementById('airWhy').textContent=res.why;
+  document.getElementById('airRzd').href=res.rzd;
+  document.getElementById('airAvia').href=res.avia;
+  document.getElementById('airWatch').onclick=()=>jumpReel(res.reel);
+  const el=document.getElementById('aiResult');
+  el.style.display='block';el.scrollIntoView({behavior:'smooth'});
+  showToast('Маршрут подобран! ✨');
+}
+
+// ── FEED FILTERS ──────────────────────────────────────────────────────────────
+const FEED_ORDERS={all:[0,1,2,3,4,5,6,7],top:[2,4,6,0,3,7,1,5],guides:[1,3],new:[6,7,4,5,0,1,2,3]};
+function filterFeed(type,el){
+  const order=FEED_ORDERS[type]||FEED_ORDERS.all;
+  const track=document.getElementById('reelTrack');
+  order.forEach(idx=>{const e=document.getElementById('rl'+idx);if(e)track.appendChild(e)});
+  curReel=0;track.style.transform='translateY(0)';playVid();
+  document.querySelectorAll('.feed-tab').forEach(t=>t.classList.remove('on'));
+  if(el)el.classList.add('on');
+}
+
+// ── SEARCH REGIONS ────────────────────────────────────────────────────────────
+function filterRegions(q){
+  const lower=q.toLowerCase().trim();
+  document.querySelectorAll('#explore-view .rg-card').forEach(card=>{
+    const name=(card.querySelector('.rgc-name')?.textContent||'').toLowerCase();
+    const meta=(card.querySelector('.rgc-meta')?.textContent||'').toLowerCase();
+    card.style.display=(!lower||name.includes(lower)||meta.includes(lower))?'':'none';
+  });
+}
+
+// ── PUSH ──────────────────────────────────────────────────────────────────────
+function showPush(ico,title,text){
+  document.querySelector('.pn-icon').textContent=ico;
+  document.getElementById('pushTitle').textContent=title;
+  document.getElementById('pushText').textContent=text;
+  document.getElementById('pushNotif').classList.add('show');
+  setTimeout(closePush,5500);
+}
+function closePush(){document.getElementById('pushNotif').classList.remove('show')}
+
+// ── GUIDE ─────────────────────────────────────────────────────────────────────
+function buildGuideView(){
+  document.getElementById('guideBody').innerHTML=isLoggedIn?dashHTML():authHTML();
+}
+function authHTML(){return`
+  <div class="auth-wrap">
+    <div class="auth-logo">Россия <b>в кадре</b></div>
+    <div class="auth-sub">Войди как гид, администрация региона или путешественник</div>
+    <div class="type-grid">
+      <div class="type-card" id="tc-guide" onclick="selType('guide')"><span class="tc-ico">🧭</span><div class="tc-name">Гид</div><div class="tc-sub">Публикуй маршруты</div></div>
+      <div class="type-card" id="tc-city" onclick="selType('city')"><span class="tc-ico">🏛️</span><div class="tc-name">Регион/Город</div><div class="tc-sub">Официальная страница</div></div>
+      <div class="type-card" id="tc-op" onclick="selType('op')"><span class="tc-ico">✈️</span><div class="tc-name">Туроператор</div><div class="tc-sub">Продвигай туры</div></div>
+      <div class="type-card" id="tc-user" onclick="selType('user')"><span class="tc-ico">😊</span><div class="tc-name">Путешественник</div><div class="tc-sub">Делюсь впечатл.</div></div>
+    </div>
+    <div class="fgroup"><label>Имя / Название</label><input id="rname" type="text" placeholder="Иван Петров / Туризм Карелии"></div>
+    <div class="fgroup"><label>Email</label><input type="email" placeholder="your@email.ru"></div>
+    <div class="fgroup"><label>Регион</label><select><option>— Выберите регион —</option><option>Кемеровская область (Шерегеш)</option><option>Республика Дагестан</option><option>Мурманская область</option><option>Республика Алтай</option><option>Другой регион</option></select></div>
+    <div class="fgroup"><label>О себе</label><textarea placeholder="Расскажи о своих маршрутах..."></textarea></div>
+    <div class="fgroup"><label>Пароль</label><input type="password" placeholder="Минимум 8 символов"></div>
+    <button class="submit-btn" onclick="doRegister()">Зарегистрироваться →</button>
+    <div class="divider"><span>или войти через</span></div>
+    <div class="social-row">
+      <button class="soc-btn" onclick="showToast('Вход через ВКонтакте')">В ВКонтакте</button>
+      <button class="soc-btn" onclick="showToast('Вход через Госуслуги')">🏛️ Госуслуги</button>
+    </div>
+  </div>`}
+function dashHTML(){return`
+  <div class="gdash">
+    <div class="gd-cover">🏔️</div>
+    <div style="height:36px"></div>
+    <div class="gd-av">🧭</div>
+    <div class="gd-name">${loggedName}</div>
+    <div class="gd-type">${loggedType}</div>
+    <div class="gd-earn">
+      <div class="gde-row">
+        <div><div class="gde-lbl">Заработано за месяц</div><div class="gde-sub" id="gdSub">Оплаченных туров: 0</div></div>
+        <div style="font-size:26px;font-weight:900;color:#30D158;letter-spacing:-.6px" id="gdVal">0 ₽</div>
+      </div>
+      <div class="gde-stats">
+        <div class="gds"><div class="gds-v" id="gdViews">0</div><div class="gds-l">Просмотров</div></div>
+        <div class="gds"><div class="gds-v" id="gdReqs">3</div><div class="gds-l">Заявок</div></div>
+        <div class="gds"><div class="gds-v" id="gdRating">—</div><div class="gds-l">Рейтинг</div></div>
+      </div>
+    </div>
+    <div class="gd-btns">
+      <button class="gd-btn gdb-up" onclick="doUpload()"><svg width="16" height="16"><use href="#i-upload" stroke="#fff" stroke-width="1.8"/></svg>Загрузить видео</button>
+      <button class="gd-btn gdb-pr" onclick="showToast('Продвижение...')"><svg width="16" height="16"><use href="#i-zap" stroke="#000" stroke-width="1.8"/></svg>Продвинуть</button>
+      <button class="gd-btn gdb-st" onclick="showToast('Аналитика...')"><svg width="16" height="16"><use href="#i-chart" stroke="#7BA7E8" stroke-width="1.8"/></svg>Аналитика</button>
+      <button class="gd-btn gdb-rq" onclick="showToast('3 новые заявки!')"><svg width="16" height="16"><use href="#i-inbox" stroke="#30D158" stroke-width="1.8"/></svg>Заявки (3)</button>
+    </div>
+    <div class="gd-sec">Новые заявки на тур</div>
+    <div class="req-list">
+      <div class="req-item"><div class="req-av">👩</div><div style="flex:1"><div class="req-name">Аня П., 22</div><div class="req-dest">Алтай · 5 дней · Август</div><div class="req-btns"><button class="req-btn rb-acc" onclick="acceptReq(this,'Аня',3500)">✓ Принять</button><button class="req-btn rb-dec" onclick="this.closest('.req-item').style.opacity='.35'">✕</button></div></div><div class="req-price">3 500 ₽</div></div>
+      <div class="req-item"><div class="req-av">👦</div><div style="flex:1"><div class="req-name">Дима К., 25</div><div class="req-dest">Алтай · 3 дня · Июль</div><div class="req-btns"><button class="req-btn rb-acc" onclick="acceptReq(this,'Дима',3500)">✓ Принять</button><button class="req-btn rb-dec" onclick="this.closest('.req-item').style.opacity='.35'">✕</button></div></div><div class="req-price">3 500 ₽</div></div>
+      <div class="req-item"><div class="req-av">👩</div><div style="flex:1"><div class="req-name">Соня В., 20</div><div class="req-dest">Мультинские озёра · 7 дней</div><div class="req-btns"><button class="req-btn rb-acc" onclick="acceptReq(this,'Соня',4200)">✓ Принять</button><button class="req-btn rb-dec" onclick="this.closest('.req-item').style.opacity='.35'">✕</button></div></div><div class="req-price">4 200 ₽</div></div>
+    </div>
+    <div class="gd-sec">Мои видео</div>
+    <div class="upload-zone" onclick="doUpload()"><div class="uz-icon"><svg width="22" height="22"><use href="#i-upload" stroke="var(--t2)" stroke-width="1.8"/></svg></div><div class="uz-title">Загрузить видео-маршрут</div><div class="uz-sub">MP4, MOV до 500 МБ · формат 9:16 · обязателен тег региона</div></div>
+    <div class="gd-th" id="gdThumbs"></div>
+    <button onclick="doLogout()" style="margin-top:12px;background:none;border:none;color:var(--t3);font-size:13px;cursor:pointer;font-family:inherit">← Выйти из аккаунта</button>
+  </div>`}
+function selType(t){selTypeKey=t;document.querySelectorAll('.type-card').forEach(c=>c.classList.remove('sel'));const el=document.getElementById('tc-'+t);if(el)el.classList.add('sel')}
+function doRegister(){
+  const n=document.getElementById('rname')?.value.trim();
+  if(!selTypeKey){showToast('Выбери тип аккаунта ☝️');return}
+  if(!n){showToast('Введи имя ☝️');return}
+  isLoggedIn=true;loggedName=n;
+  const m={guide:'Сертифицированный гид',city:'Администрация региона',op:'Туроператор',user:'Путешественник'};
+  loggedType=m[selTypeKey]||'Пользователь';
+  buildGuideView();showToast('Добро пожаловать, '+n+'! 🎉');
+}
+function doLogout(){isLoggedIn=false;loggedName='';loggedType='';selTypeKey=null;buildGuideView();showToast('Вышли из аккаунта')}
+function doUpload(){
+  showToast('Видео загружено! 🎬');
+  const el=document.getElementById('gdThumbs');if(!el)return;
+  const d=document.createElement('div');d.className='gd-thumb';
+  d.textContent=['🏔️','🌊','🌿','⛷️','🌌','🏕️'][Math.floor(Math.random()*6)];
+  el.prepend(d);
+}
+function acceptReq(btn,name,amount){
+  btn.closest('.req-item').style.opacity='.35';
+  btn.closest('.req-item').style.pointerEvents='none';
+  showToast('Принята заявка от '+name+' +'+amount.toLocaleString('ru-RU')+'₽!');
+  const v=document.getElementById('gdVal');const s=document.getElementById('gdSub');const r=document.getElementById('gdRating');
+  if(v){const c=parseInt(v.textContent.replace(/\D/g,''))||0;v.textContent=(c+amount).toLocaleString('ru-RU')+' ₽'}
+  if(s){const n=parseInt(s.textContent.match(/\d+/)?.[0]||0)+1;s.textContent='Оплаченных туров: '+n}
+  if(r&&r.textContent==='—')r.textContent='4.9';
+}
+
+// ── NAV ───────────────────────────────────────────────────────────────────────
+function navTo(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id!=='feed-view')REELS.forEach((_,i)=>{const v=document.getElementById('v'+i);if(v)v.pause()});
+  else playVid();
+  closeAllPanels();
+  if(id==='guide-view')buildGuideView();
+}
+
+// ── TOAST ─────────────────────────────────────────────────────────────────────
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+
+// ── BUDGET CALCULATOR DATA ────────────────────────────────────────────────────
+const BUDGET_DATA = {
+  'Шерегеш': {
+    'Москва':      {train:5200, fly:4800},
+    'СПб':         {train:6400, fly:5200},
+    'Новосибирск': {train:1800, fly:null},
+    'Другой':      {train:4000, fly:4500},
+    hotel:1400, food:1200, activities:900
+  },
+  'Дагестан': {
+    'Москва':      {train:3800, fly:2900},
+    'СПб':         {train:4600, fly:3400},
+    'Новосибирск': {train:8200, fly:5800},
+    'Другой':      {train:5000, fly:3600},
+    hotel:1200, food:900, activities:600
+  },
+  'Мурманск': {
+    'Москва':      {train:3600, fly:4200},
+    'СПб':         {train:2800, fly:3100},
+    'Новосибирск': {train:9800, fly:7200},
+    'Другой':      {train:5000, fly:4800},
+    hotel:1800, food:1400, activities:1200
+  },
+  'Алтай': {
+    'Москва':      {train:6800, fly:5400},
+    'СПб':         {train:7600, fly:6200},
+    'Новосибирск': {train:1200, fly:null},
+    'Другой':      {train:4800, fly:5000},
+    hotel:1600, food:1100, activities:1400
+  },
+};
+
+let budgetFrom = 'Москва';
+let budgetDest = 'Шерегеш';
+
+function pickFrom(el, city) {
+  budgetFrom = city;
+  document.querySelectorAll('.budget-from-btn').forEach(b => b.classList.remove('on'));
+  el.classList.add('on');
+}
+
+function pickDest(el, name) {
+  budgetDest = name;
+  document.querySelectorAll('.bdest').forEach(b => b.classList.remove('on'));
+  el.classList.add('on');
+}
+
+function updateDays(v) {
+  const s = parseInt(v);
+  document.getElementById('daysVal').textContent = s + (s===1?' день':s<5?' дня':' дней');
+  const pct = ((v-1)/(14-1)*100);
+  document.getElementById('daysSlider').style.setProperty('--pct', pct+'%');
+}
+
+function calcBudget() {
+  const days = parseInt(document.getElementById('daysSlider').value);
+  const data = BUDGET_DATA[budgetDest];
+  if (!data) return;
+  const routes = data[budgetFrom] || data['Другой'];
+
+  // Pick best transport
+  const trainCost = routes.train ? routes.train * 2 : null;
+  const flyCost   = routes.fly   ? routes.fly * 2   : null;
+  let transport = trainCost || flyCost;
+  let transportLabel = trainCost ? '🚆 Билет РЖД туда-обратно' : '✈️ Авиабилет туда-обратно';
+  if (trainCost && flyCost) {
+    if (flyCost < trainCost) { transport = flyCost; transportLabel = '✈️ Авиабилет туда-обратно'; }
+  }
+
+  const hotel = data.hotel * days;
+  const food  = data.food  * days;
+  const acts  = data.activities * days;
+  const total = transport + hotel + food + acts;
+  const maxVal = Math.max(transport, hotel, food, acts);
+
+  document.getElementById('brTotal').textContent = total.toLocaleString('ru-RU') + ' ₽';
+  document.getElementById('brTrip').textContent  = budgetFrom + ' → ' + budgetDest + ' · ' + days + ' дн.';
+
+  const lines = [
+    { lbl: transportLabel,       val: transport, color: '#C41E3A' },
+    { lbl: '🏨 Жильё (' + days + ' ночей)', val: hotel,     color: '#1B4FA8' },
+    { lbl: '🍽️ Питание',          val: food,      color: '#8B6000' },
+    { lbl: '🎯 Активности',        val: acts,      color: '#006630' },
+  ];
+
+  document.getElementById('brLines').innerHTML = lines.map(l => `
+    <div class="br-line">
+      <div class="br-line-lbl">${l.lbl}</div>
+      <div class="br-line-val">${l.val.toLocaleString('ru-RU')} ₽</div>
+    </div>
+    <div class="br-bar-wrap">
+      <div class="br-bar" style="width:${Math.round(l.val/maxVal*100)}%;background:${l.color}"></div>
+    </div>
+  `).join('');
+
+  // Set booking links
+  const rzd = 'https://pass.rzd.ru/';
+  const avia = 'https://www.aviasales.ru/';
+  document.getElementById('brRzdLink').href  = rzd;
+  document.getElementById('brAviaLink').href = avia;
+
+  const el = document.getElementById('budgetResult');
+  el.style.display = 'block';
+  el.scrollIntoView({ behavior: 'smooth' });
+  showToast('Бюджет рассчитан! 💰');
+}
+
+// ── CHIPS AUTO-TOGGLE ──────────────────────────────────────────────────────────
+document.addEventListener('click',e=>{
+  const chip=e.target.closest('.chip');
+  if(chip){const row=chip.closest('.chips');if(row){row.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));chip.classList.add('on')}}
+});
+</script>
+</body>
+</html>
